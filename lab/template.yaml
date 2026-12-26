@@ -1,0 +1,231 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Description: Brackenhall Clinics booking, a constructed example. Release a bad version, and measure who sees it. Delete the stack when you finish.
+
+Parameters:
+  Repair:
+    Type: String
+    Default: "off"
+    AllowedValues: ["off", "on"]
+    Description: Switch the automatic repair on in step 5, not earlier
+
+Conditions:
+  RepairOn: !Equals [!Ref Repair, "on"]
+
+Resources:
+  # ---- the booking service ----
+  BookingLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/brackenhall-booking
+      RetentionInDays: 7
+
+  BookingRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: "sts:AssumeRole" }]
+      Policies:
+        - PolicyName: logs
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement: [{ Effect: Allow, Action: ["logs:CreateLogStream", "logs:PutLogEvents"], Resource: !GetAtt BookingLogs.Arn }]
+
+  Booking:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: brackenhall-booking
+      Runtime: python3.13
+      Handler: index.handler
+      Timeout: 5
+      MemorySize: 128
+      Role: !GetAtt BookingRole.Arn
+      Code:
+        ZipFile: |
+          def handler(event, context):
+              return {"version": context.function_version, "answer": "booked"}
+
+  # ---- the patients: this function books, and counts what happens ----
+  PatientsLogs:
+    Type: AWS::Logs::LogGroup
+    Properties:
+      LogGroupName: /aws/lambda/brackenhall-patients
+      RetentionInDays: 7
+
+  PatientsRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: lambda.amazonaws.com }, Action: "sts:AssumeRole" }]
+      Policies:
+        - PolicyName: book
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: ["logs:CreateLogStream", "logs:PutLogEvents"], Resource: !GetAtt PatientsLogs.Arn }
+              - { Effect: Allow, Action: "lambda:InvokeFunction", Resource: !Sub "${Booking.Arn}:live" }
+
+  Patients:
+    Type: AWS::Lambda::Function
+    Properties:
+      FunctionName: brackenhall-patients
+      Runtime: python3.13
+      Handler: index.handler
+      Timeout: 90
+      MemorySize: 256
+      Role: !GetAtt PatientsRole.Arn
+      Code:
+        ZipFile: |
+          import time
+          from collections import Counter
+          from concurrent.futures import ThreadPoolExecutor
+          import boto3
+
+          client = boto3.client("lambda")
+
+          def book(_):
+              answer = client.invoke(FunctionName="brackenhall-booking", Qualifier="live", Payload=b"{}")
+              result = "failed" if "FunctionError" in answer else "ok"
+              return f"version {answer['ExecutedVersion']} {result}"
+
+          def handler(event, context):
+              """Make this many bookings, spread over one minute, and count the answers of each version."""
+              many, seconds = int(event["bookings"]), event.get("seconds", 60)
+              start, waiting = time.time(), []
+              with ThreadPoolExecutor(8) as pool:
+                  for i in range(many):
+                      time.sleep(max(0, start + i * seconds / many - time.time()))
+                      waiting.append(pool.submit(book, i))
+              time.sleep(max(0, start + seconds - time.time()))
+              return dict(sorted(Counter(w.result() for w in waiting).items()))
+
+  # ---- the alarm and the release ----
+  Errors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: brackenhall-booking-errors
+      AlarmDescription: At least 2 bookings failed in one minute. First step, was there a release
+      Namespace: AWS/Lambda
+      MetricName: Errors
+      Dimensions:
+        - { Name: FunctionName, Value: !Ref Booking }
+        - { Name: Resource, Value: !Sub "${Booking}:live" }
+      Statistic: Sum
+      Period: 60
+      EvaluationPeriods: 1
+      Threshold: 2
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      TreatMissingData: notBreaching
+
+  DeployRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: codedeploy.amazonaws.com }, Action: "sts:AssumeRole" }]
+      ManagedPolicyArns: ["arn:aws:iam::aws:policy/service-role/AWSCodeDeployRoleForLambdaLimited"]
+
+  ReleaseApp:
+    Type: AWS::CodeDeploy::Application
+    Properties: { ApplicationName: brackenhall-booking, ComputePlatform: Lambda }
+
+  ReleaseGroup:
+    Type: AWS::CodeDeploy::DeploymentGroup
+    Properties:
+      ApplicationName: !Ref ReleaseApp
+      DeploymentGroupName: live
+      ServiceRoleArn: !GetAtt DeployRole.Arn
+      DeploymentConfigName: CodeDeployDefault.LambdaCanary10Percent5Minutes
+      DeploymentStyle: { DeploymentType: BLUE_GREEN, DeploymentOption: WITH_TRAFFIC_CONTROL }
+      AlarmConfiguration: { Enabled: true, Alarms: [{ Name: !Ref Errors }] }
+      AutoRollbackConfiguration: { Enabled: true, Events: [DEPLOYMENT_FAILURE, DEPLOYMENT_STOP_ON_ALARM] }
+
+  # ---- the repair that runs by itself, used in step 5 ----
+  RepairRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: ssm.amazonaws.com }, Action: "sts:AssumeRole" }]
+      Policies:
+        - PolicyName: go-back
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - { Effect: Allow, Action: ["lambda:GetAlias", "lambda:UpdateAlias"], Resource: [!GetAtt Booking.Arn, !Sub "${Booking.Arn}:live"] }
+              - { Effect: Allow, Action: "codedeploy:ListDeployments", Resource: !Sub "arn:aws:codedeploy:${AWS::Region}:${AWS::AccountId}:deploymentgroup:${ReleaseApp}/${ReleaseGroup}" }
+              - { Effect: Allow, Action: "ssm:GetParameter", Resource: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:parameter/brackenhall/last-good" }
+
+  GoBack:
+    Type: AWS::SSM::Document
+    Properties:
+      Name: brackenhall-go-back
+      DocumentType: Automation
+      UpdateMethod: NewVersion
+      Content:
+        schemaVersion: "0.3"
+        description: Send everybody back to the last good version, once. Stop if that cannot help.
+        assumeRole: !GetAtt RepairRole.Arn
+        mainSteps:
+          - name: goBack
+            action: aws:executeScript
+            timeoutSeconds: 60
+            onFailure: Abort
+            isEnd: true
+            inputs:
+              Runtime: python3.11
+              Handler: go_back
+              Script: |
+                import boto3
+
+                def go_back(event, context):
+                    releases = boto3.client("codedeploy").list_deployments(
+                        applicationName="brackenhall-booking", deploymentGroupName="live",
+                        includeOnlyStatuses=["Created", "Queued", "InProgress"])["deployments"]
+                    if releases:
+                        return {"answer": "A release is running. CodeDeploy takes care of it."}
+                    good = boto3.client("ssm").get_parameter(Name="/brackenhall/last-good")["Parameter"]["Value"]
+                    functions = boto3.client("lambda")
+                    now = functions.get_alias(FunctionName="brackenhall-booking", Name="live")["FunctionVersion"]
+                    if now == good:
+                        raise Exception("Already on the last good version. Going back does not help. Call a person.")
+                    functions.update_alias(FunctionName="brackenhall-booking", Name="live", FunctionVersion=good,
+                                           RoutingConfig={"AdditionalVersionWeights": {}})
+                    return {"answer": f"Went back from version {now} to version {good}."}
+            outputs:
+              - { Name: answer, Selector: $.Payload.answer, Type: String }
+
+  EventRole:
+    Type: AWS::IAM::Role
+    Properties:
+      AssumeRolePolicyDocument:
+        Version: "2012-10-17"
+        Statement: [{ Effect: Allow, Principal: { Service: events.amazonaws.com }, Action: "sts:AssumeRole" }]
+      Policies:
+        - PolicyName: start-the-repair
+          PolicyDocument:
+            Version: "2012-10-17"
+            Statement:
+              - Effect: Allow
+                Action: "ssm:StartAutomationExecution"
+                Resource:
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-definition/${GoBack}:*"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:document/${GoBack}"
+                  - !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-execution/*"
+              - { Effect: Allow, Action: "iam:PassRole", Resource: !GetAtt RepairRole.Arn }
+
+  WhenTheAlarmStarts:
+    Type: AWS::Events::Rule
+    Properties:
+      Name: brackenhall-go-back
+      State: !If [RepairOn, ENABLED, DISABLED]
+      EventPattern:
+        source: [aws.cloudwatch]
+        detail-type: ["CloudWatch Alarm State Change"]
+        resources: [!GetAtt Errors.Arn]
+        detail: { state: { value: [ALARM] } }
+      Targets:
+        - Id: go-back
+          Arn: !Sub "arn:aws:ssm:${AWS::Region}:${AWS::AccountId}:automation-definition/${GoBack}"
+          RoleArn: !GetAtt EventRole.Arn

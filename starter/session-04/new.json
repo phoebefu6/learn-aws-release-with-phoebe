@@ -1,0 +1,52 @@
+{
+  "Database": {
+    "type": "AWS::RDS::DBInstance",
+    "keep": false,
+    "set": {
+      "DBInstanceIdentifier": "brackenhall-booking-db",
+      "DBInstanceClass": "db.t4g.small",
+      "AllocatedStorage": 50,
+      "BackupRetentionPeriod": 7
+    }
+  },
+  "BookingFn": {
+    "type": "AWS::Lambda::Function",
+    "keep": false,
+    "set": {
+      "FunctionName": "booking",
+      "MemorySize": 1024,
+      "Timeout": 6
+    }
+  },
+  "TextFn": {
+    "type": "AWS::Lambda::Function",
+    "keep": false,
+    "set": {
+      "FunctionName": "texts",
+      "MemorySize": 256,
+      "Timeout": 10
+    }
+  },
+  "Letters": {
+    "type": "AWS::S3::Bucket",
+    "keep": true,
+    "set": {
+      "BucketName": "brackenhall-letters"
+    }
+  },
+  "Holds": {
+    "type": "AWS::DynamoDB::Table",
+    "keep": false,
+    "set": {
+      "TableName": "holds",
+      "BillingMode": "PAY_PER_REQUEST"
+    }
+  },
+  "Queue": {
+    "type": "AWS::SQS::Queue",
+    "keep": false,
+    "set": {
+      "QueueName": "texts"
+    }
+  }
+}

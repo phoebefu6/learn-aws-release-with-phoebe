@@ -1,0 +1,4 @@
+fault,start,end
+bad release,Tue 10:00,Tue 10:45
+silence,Thu 08:10,Thu 09:00
+slow leak,Fri 13:00,Fri 16:30

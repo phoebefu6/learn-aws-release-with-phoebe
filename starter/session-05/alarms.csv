@@ -1,0 +1,47 @@
+minute,time,server,problem
+22,22:22,harbour-2,stuck
+64,23:04,mill-1,disk full
+67,23:07,mill-3,stuck
+77,23:17,mill-3,stuck
+130,00:10,station-2,stuck
+146,00:26,station-2,stuck
+162,00:42,station-2,stuck
+178,00:58,station-2,stuck
+245,02:05,mill-1,stuck
+245,02:05,mill-2,stuck
+245,02:05,mill-3,stuck
+246,02:06,station-1,stuck
+246,02:06,station-2,stuck
+246,02:06,station-3,stuck
+247,02:07,harbour-1,stuck
+247,02:07,harbour-2,stuck
+247,02:07,harbour-3,stuck
+248,02:08,park-1,stuck
+248,02:08,park-2,stuck
+248,02:08,park-3,stuck
+256,02:16,mill-1,stuck
+256,02:16,mill-2,stuck
+256,02:16,mill-3,stuck
+256,02:16,station-1,stuck
+257,02:17,station-2,stuck
+257,02:17,station-3,stuck
+257,02:17,harbour-1,stuck
+257,02:17,harbour-2,stuck
+258,02:18,harbour-3,stuck
+258,02:18,park-1,stuck
+258,02:18,park-2,stuck
+258,02:18,park-3,stuck
+267,02:27,mill-1,stuck
+267,02:27,mill-2,stuck
+267,02:27,mill-3,stuck
+267,02:27,station-1,stuck
+268,02:28,station-2,stuck
+268,02:28,station-3,stuck
+268,02:28,harbour-1,stuck
+268,02:28,harbour-2,stuck
+269,02:29,harbour-3,stuck
+269,02:29,park-1,stuck
+269,02:29,park-2,stuck
+269,02:29,park-3,stuck
+372,04:12,park-1,clock is wrong
+431,05:11,park-2,disk full

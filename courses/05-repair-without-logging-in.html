@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 5 of 6. Write a repair that runs by itself, give it limits, and let it call a person when it does not help. AWS Systems Manager, updates in waves and events. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Repair it without logging in - learn aws release with phoebe">
+<meta property="og:description" content="Session 5 of 6. Write a repair that runs by itself, give it limits, and let it call a person when it does not help. AWS Systems Manager, updates in waves and events. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-release-with-phoebe/courses/05-repair-without-logging-in.html">
+<!-- social:end -->
+<title>Session 5 · Repair it without logging in - learn aws release with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-release-with-phoebe</a> / Session 5 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">Run It and Release It with Phoebe · Session 5 of 6</div>
+<h1>Repair it <span class="accent">without logging in</span></h1>
+<p class="sub">A robot that restarts servers is a good helper, until it restarts all of them. This session shows how to write a repair that knows when to stop.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Write, limit, start</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">The program behind the screens in the waiting rooms runs on 12 old servers, and it gets stuck. So a colleague wrote a small automatic repair: if there is an alarm, restart the server. It worked for months. Then, one night, the database did not answer for a short time. All 12 servers got an alarm, and all 12 restarted, again and again.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> An automatic repair that does the simple work, never stops a whole clinic, and calls you only when it matters.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers written repairs</span><h2>Write the repair down</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">If you do the same thing for the third time at night, write it down so that a computer can do it. In AWS Systems Manager, such a file is called a <strong>runbook</strong>. It has steps, and AWS writes down who started it, when, and how it ended.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="An alarm starts. An event starts the written repair. The repair asks three questions: do we know this problem, are many servers affected, and did we try it twice already. If all is well, it restarts one server. If not, it stops and calls a person.">
+<defs><filter id="vaSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="21" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="vaAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.vaH{font:800 13px Inter,sans-serif;fill:#1B2038}.vaS{font:400 12px Inter,sans-serif;fill:#1B2038}.vaA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#vaSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="120" width="130" height="64" rx="10" fill="#C3CCEA"/><rect x="215" y="120" width="130" height="64" rx="10" fill="#FFFFFF"/><rect x="400" y="50" width="200" height="204" rx="10" fill="#F0F3FC"/><rect x="418" y="82" width="164" height="42" rx="10" fill="#FFFFFF"/><rect x="418" y="138" width="164" height="42" rx="10" fill="#FFFFFF"/><rect x="418" y="194" width="164" height="42" rx="10" fill="#FFFFFF"/><rect x="690" y="70" width="160" height="64" rx="10" fill="#86DDB8"/><rect x="690" y="190" width="160" height="64" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><path d="M164 152 L210 152" marker-end="url(#vaAr)"/><path d="M349 152 L395 152" marker-end="url(#vaAr)"/><path d="M604 120 L685 104" marker-end="url(#vaAr)"/><path d="M604 190 L685 218" marker-end="url(#vaAr)"/></g>
+<text class="vaH" x="46" y="148">Alarm</text><text class="vaS" x="46" y="168">mill-1 is stuck</text><text class="vaH" x="231" y="148">Event</text><text class="vaS" x="231" y="168">EventBridge</text><text class="vaA" x="418" y="72">WRITTEN REPAIR</text><text class="vaS" x="432" y="108">Do we know this?</text><text class="vaS" x="432" y="164">Only a few servers?</text><text class="vaS" x="432" y="220">Fewer than two tries?</text><text class="vaH" x="706" y="98">Restart it</text><text class="vaS" x="706" y="118">one in each clinic</text><text class="vaH" x="706" y="218">Call a person</text><text class="vaS" x="706" y="238">and touch nothing</text><text class="vaA" x="620" y="92">YES</text><text class="vaA" x="620" y="234">NO</text><text class="vaS" x="30" y="300">Without the three questions, the alarm goes straight to the restart.</text></svg><figcaption>🔍 Click to zoom - three questions stand between the alarm and the restart</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>What a good repair looks like<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><ol><li>It does <strong>one</strong> thing, and only for a problem that you understand.</li><li>It checks afterwards if the problem is gone.</li><li>You can run it twice without harm.</li><li>It has its own role, with only the rights that it needs.</li><li>It stops and calls somebody when it does not help.</li></ol><p>A repair does not find the reason. If it runs every night, it hides a fault that somebody should repair for good. So count how often it runs.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>No more signing in<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>To look at a server, you do not need an open door for SSH, and no keys that people lose. <strong>Session Manager</strong> opens a terminal through AWS. The server needs a small program (the SSM Agent) and a role. You can send what people typed to a log.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>A runbook for one server<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Restart, then check</span>schemaVersion: "0.3"
+assumeRole: "{{ RepairRole }}"
+parameters:
+  InstanceId: { type: String }
+  RepairRole: { type: String }
+mainSteps:
+  - name: restart
+    action: aws:runCommand
+    inputs:
+      DocumentName: AWS-RunShellScript
+      InstanceIds: ["{{ InstanceId }}"]
+      Parameters:
+        commands: ["systemctl restart waiting-room"]
+    onFailure: Abort
+  - name: check
+    action: aws:runCommand
+    inputs:
+      DocumentName: AWS-RunShellScript
+      InstanceIds: ["{{ InstanceId }}"]
+      Parameters:
+        commands: ["sleep 20; systemctl is-active waiting-room"]
+    onFailure: Abort
+    isEnd: true</div><p>The second step is the important one. Without it, the runbook says &quot;success&quot; as soon as the command was sent. This example has not been run on AWS. In the AWS lab, you use another runbook, for a function.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers limits</span><h2>Teach it when to stop</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A person who restarts the third server stops and thinks: &quot;This cannot be the servers.&quot; An automatic repair does not think. You have to write this thought down for it.</p>
+<p><strong>Try it.</strong> Four nights, four problems. Which limits give you four quiet nights?</p>
+<div class="lp-box" id="repair-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Four limits<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Limit</th><th>It stops</th></tr><tr><td><strong>One in each clinic at the same time</strong></td><td>A repair that is worse than the problem</td></tr><tr><td><strong>If many have an alarm: hands off</strong></td><td>Restarting servers when the database is the reason</td></tr><tr><td><strong>Two tries in one hour</strong></td><td>A repair that never helps, and that nobody hears about</td></tr><tr><td><strong>Only problems on the list</strong></td><td>A guess at three in the morning</td></tr></table><p>For one runbook on many servers, Systems Manager has two of them ready: <code>max-concurrency</code> (how many at once) and <code>max-errors</code> (when to stop). With <code>max-errors</code> 0, it stops after the first failure. The other limits are yours to write.</p></div></details>
+<figure class="zoomable"><svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Twelve servers in four clinics get an update. Above, all twelve at once: five fail, and Mill Lane has one server left. Below, in waves of one server for each clinic: two fail in the first wave, the update stops, and eight servers are untouched.">
+<defs><filter id="vbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="29" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="vbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.vbH{font:800 13px Inter,sans-serif;fill:#1B2038}.vbS{font:400 12px Inter,sans-serif;fill:#1B2038}.vbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#vbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="190" y="70" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="240" y="70" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="290" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="350" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="400" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="450" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="510" y="70" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="560" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="610" y="70" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="670" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="720" y="70" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="770" y="70" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="190" y="180" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="240" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="290" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="350" y="180" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="400" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="450" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="510" y="180" width="42" height="34" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="560" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="610" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="670" y="180" width="42" height="34" rx="10" fill="#86DDB8"/><rect x="720" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/><rect x="770" y="180" width="42" height="34" rx="10" fill="#C3CCEA"/></g>
+<text class="vbA" x="190" y="50">MILL LANE</text><text class="vbA" x="350" y="50">STATION VIEW</text><text class="vbA" x="510" y="50">HARBOUR ROAD</text><text class="vbA" x="670" y="50">PARK GATE</text><text class="vbH" x="30" y="86">All at once</text><text class="vbS" x="30" y="106">5 failed</text><text class="vbH" x="30" y="196">In waves</text><text class="vbS" x="30" y="216">2 failed, then stop</text><text class="vbS" x="30" y="280">Dashed: failed. Mint: updated. Blue: still the old, working version.</text></svg><figcaption>🔍 Click to zoom - from the drill: the same update, two ways</figcaption></figure>
+<details class="card"><summary><span class="mode live">Live</span>Updates are repairs too<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p><strong>Patch Manager</strong> installs security updates on servers. A <strong>patch baseline</strong> says which ones. In many ready baselines, an update is allowed 7 days after it came out. This gives you a week in which other people find the bad ones.</p><p>Do the test servers first, then one server in each clinic, then the rest. This is the third time that you see this idea: patients in session 3, accounts in session 4, servers now.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>One command for many servers<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ One after the other, stop at the first failure</span>aws ssm start-automation-execution \
+  --document-name restart-waiting-room \
+  --target-parameter-name InstanceId \
+  --targets Key=tag:Program,Values=waiting-room \
+  --max-concurrency 1 --max-errors 0 \
+  --parameters RepairRole=ROLE-ARN</div><p>The servers are found by a tag, so a new server is included without a change. Check that nobody can put this tag on the wrong server. This command has not been run.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers events that start a repair</span><h2>Who presses the button?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">When the state of an alarm changes, CloudWatch sends an event. <strong>EventBridge</strong> can catch it and start a runbook. Now nobody has to be awake.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Which repairs may run alone?<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>The repair</th><th>Who starts it</th></tr><tr><td><strong>Easy to undo, and only one server: restart, delete old log files</strong></td><td>The event</td></tr><tr><td><strong>Hard to undo, or for everybody: move the database, block an address</strong></td><td>A person, after a look</td></tr><tr><td><strong>You have never tried it</strong></td><td>Nobody. Try it by day first</td></tr></table><p>For the middle row, a runbook can wait for a person with the step <code>aws:approve</code>. By default, it waits for 7 days. For a repair at night, set a much shorter time, and say what happens if nobody answers.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Two helpers can fight each other<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>During a release, CodeDeploy goes back when the alarm starts. If your own repair also goes back at the same moment, both change the same thing. So let your repair ask first: is somebody already working on this? You will do this in the AWS lab.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Tools that you may read about<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Two parts of Systems Manager, <strong>Incident Manager</strong> and <strong>Change Manager</strong>, no longer accept new customers. Older practice questions may still name them. <strong>OpsCenter</strong> collects open problems in one list.</p><p><a href="https://phoebefu6.github.io/learn-data-reliability-with-phoebe/">Data Reliability ↗</a>, session B4, shows how to write a repair guide for people. You need that one first: it becomes your runbook.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Tell people that a robot is working.</strong> If a server restarts by itself, somebody in the clinic will see a black screen and call you. Send a short line to the team's channel each time: which server, which repair, did it help. This is also how you notice that it runs too often.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>A repair that knows when to stop</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get one night of alarms from 12 servers. The old repair restarted each of them, every time. Write a better one, and an update that stops in time. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="5" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>starter/session-05/alarms.csv</code>. Find the server that has the same problem four times, and the moment when all of them have it. What would you do as a person?</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-05
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>decide</code> is the important one. The order of the questions matters.</p><div class="prompt-box good"><span class="label">★ The five functions</span>waves(servers, keep)            each clinic keeps some servers
+rollout(groups, update, most)   stop after too many failures
+recent(log, now, minutes)       what happened just before
+decide(alarm, log, limits)      repair, wait or ask
+night(alarms, limits)           the whole night</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. The old way never calls anybody. Why is this not good news?</p><div class="prompt-box good"><span class="label">★ What you should see</span>                          restart always   your limits
+repairs                               46             7
+at the same time                      12             1
+calls to a person                      0             3
+
+What the person hears
+  00:42  station-2: stuck
+  02:06  station-1: stuck
+  04:12  park-1: clock is wrong
+
+The update
+  all at once            7 done   5 failed   0 not touched
+  in waves, stop early   2 done   2 failed   8 not touched</div></div><div class="step"><p><strong>Tell the team (3 min).</strong> Out loud, in under a minute: what may the robot do alone from tonight, and when will it wake you? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "From tonight, the robot may restart one server in each clinic, and delete old log files. It tries twice. If four servers have a problem at the same time, it touches nothing and calls me, because then it is probably the database. Last night, this would have been 7 repairs instead of 46, and three calls. One of these calls is about station-2: a restart helps it for 15 minutes only, and I want somebody to look at it by day."</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def waves(servers: list[str], keep: int) -&gt; list[list[str]]:
+    """Groups of servers to update one after the other, so that each clinic always keeps `keep` servers.
+
+    With three servers and keep=2, each wave takes one server from each clinic. Keep the order of the list.
+    """
+    groups: dict = {}
+    for server in servers:
+        groups.setdefault(clinic(server), []).append(server)
+    found: list[list[str]] = []
+    for members in groups.values():
+        step = max(len(members) - keep, 1)
+        for i in range(0, len(members), step):
+            if i // step == len(found):
+                found.append([])
+            found[i // step] += members[i:i + step]
+    return found
+
+
+def rollout(groups: list[list[str]], update, most: int) -&gt; dict:
+    """Update group after group. {"done": [...], "failed": [...], "not touched": [...]}.
+
+    update(server) returns True if it worked. A group that has started is finished.
+    Do not start another group after more than `most` failures.
+    """
+    found: dict = {"done": [], "failed": [], "not touched": []}
+    for group in groups:
+        if len(found["failed"]) &gt; most:
+            found["not touched"] += group
+            continue
+        for server in group:
+            found["done" if update(server) else "failed"].append(server)
+    return found
+
+
+def recent(log: list[dict], now: int, minutes: int) -&gt; list[dict]:
+    """The lines of the log from the last `minutes` minutes: now - minutes &lt; minute &lt;= now."""
+    return [line for line in log if now - minutes &lt; line["minute"] &lt;= now]
+
+
+def decide(alarm: dict, log: list[dict], limits: dict) -&gt; str:
+    """"repair", "wait" or "ask". `log` has all earlier alarms, with the decision in "what". Check in this order:
+
+    ask      there is no written repair for this problem
+    ask      in the last 10 minutes, at least limits["many"] different servers had an alarm, this one included.
+             The cause is somewhere else
+    ask      this server was repaired limits["tries"] times or more in the last 60 minutes. It does not help
+    wait     another server of the same clinic was repaired in the last 10 minutes. It may still be starting
+    repair   everything else
+    """
+    now, server = alarm["minute"], alarm["server"]
+    if alarm["problem"] not in REPAIRS:
+        return "ask"
+    if len({line["server"] for line in recent(log, now, 10)} | {server}) &gt;= limits["many"]:
+        return "ask"
+    if sum(line["server"] == server and line["what"] == "repair" for line in recent(log, now, 60)) &gt;= limits["tries"]:
+        return "ask"
+    if any(clinic(line["server"]) == clinic(server) and line["server"] != server and line["what"] == "repair" for line in recent(log, now, 10)):
+        return "wait"
+    return "repair"
+
+
+def night(alarms: list[dict], limits: dict) -&gt; list[dict]:
+    """The log of the whole night: every alarm, with the decision in "what"."""
+    log: list[dict] = []
+    for alarm in alarms:
+        log.append({**alarm, "what": decide(alarm, log, limits)})
+    return log
+
+
+def most_at_once(log: list[dict]) -&gt; int:
+    """Given: how many servers were being repaired in the same 10 minutes, at the worst moment."""
+    repairs = [line for line in log if line["what"] == "repair"]
+    return max((len({r["server"] for r in recent(repairs, line["minute"], 10)}) for line in repairs), default=0)
+
+
+def calls(log: list[dict]) -&gt; list[dict]:
+    """Given: questions to a person. If the last one was less than 30 minutes ago, they are already awake."""
+    found: list[dict] = []
+    last = -99
+    for line in log:
+        if line["what"] == "ask":
+            if line["minute"] - last &gt;= 30:
+                found.append(line)
+            last = line["minute"]
+    return found</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: when the first four arrive<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>Look at 02:05 in your log. The rule needs four servers to see that something bigger is wrong. Before that, it had already started one repair. Is this acceptable? Try <code>many</code> = 2 and 3. What gets better, and which normal night gets worse?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 6</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Ask it for an automatic restart script. Which limits does it add without being asked?</li><li><strong>Write down one repair from your work</strong> in five steps. Which step still needs a person, and why?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 5 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · The database is away for ten minutes. All 12 servers have an alarm, and your robot restarts all of them. Which limit was missing?</p><button class="qopt" type="button">A · Two tries in one hour</button><button class="qopt" type="button">B · Hands off if many servers have an alarm at the same time</button><button class="qopt" type="button">C · Seven days before an update</button><button class="qopt" type="button">D · A role for the runbook</button><p class="qwhy">One problem on many servers usually has another cause. Restarting them makes the night longer.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · You start a runbook for 50 servers with max-concurrency 5 and max-errors 0. The second server fails. What happens?</p><button class="qopt" type="button">A · All 50 are done, and you get a list</button><button class="qopt" type="button">B · The failed one is tried again for ever</button><button class="qopt" type="button">C · The 48 others are undone</button><button class="qopt" type="button">D · No new servers are started</button><p class="qwhy">With 0, it stops sending after the first failure. Servers that have already started are finished.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">3 · A robot restarts the same server every 16 minutes, all night. In the morning, everything is green. What is the problem?</p><button class="qopt" type="button">A · There is none</button><button class="qopt" type="button">B · The server is too small for a robot</button><button class="qopt" type="button">C · A fault is hidden, and nobody knows about it</button><button class="qopt" type="button">D · The alarm is too sensitive</button><p class="qwhy">Limit the tries, call somebody by day, and count how often a repair runs.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Systems Manager User Guide</span><span class="note">Runbooks, how many at once, when to stop, approval, Session Manager, Patch Manager, OpsCenter; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon EventBridge and CloudWatch guides</span><span class="note">The event for a changed alarm, a runbook as target</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">CloudOps Engineer exam guide</span><span class="note">Tasks 1.2 and domain 3 in part: automatic repairs, updates</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">DevOps Engineer exam guide</span><span class="note">Domains 2 and 5 in part: automation at scale, events</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">State Manager, Inventory, AWS Config rules</span><span class="note">Named in the exams, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The servers and the night are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 5 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Third time?</b><span>Write it down, and let a computer do it.</span></div><div class="cheat-item"><b>Check afterwards</b><span>Command sent is not problem gone.</span></div><div class="cheat-item"><b>Many at once</b><span>Look somewhere else. Touch nothing.</span></div><div class="cheat-item"><b>Two tries</b><span>Then a person.</span></div><div class="cheat-item"><b>Waves</b><span>A few, look, then more.</span></div><div class="cheat-item"><b>Count the repairs</b><span>A robot can hide a fault.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>The night shift. A release, the network and the data go wrong on the same morning. In the last session, you have one hour, and people are waiting.</p></div>
+<footer class="pagefoot"><span>Session 5 of 6 · learn-aws-release-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="04-changed-by-hand.html">← Prev: Somebody changed it by hand</a> &nbsp;·&nbsp; <a href="06-the-night-shift.html">Next: The night shift →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

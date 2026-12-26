@@ -1,0 +1,54 @@
+AWSTemplateFormatVersion: "2010-09-09"
+Parameters:
+  Phone: { Type: String, Description: The SNS topic that reaches the person on duty }
+Resources:
+  TooManyErrors:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: booking-errors
+      Metrics:
+        - Id: rate
+          Expression: IF(requests >= 20, 100 * errors / requests, 0)
+        - Id: requests
+          ReturnData: false
+          MetricStat:
+            Period: 300
+            Stat: Sum
+            Metric:
+              Namespace: AWS/Lambda
+              MetricName: Invocations
+              Dimensions: [{ Name: FunctionName, Value: booking }]
+        - Id: errors
+          ReturnData: false
+          MetricStat:
+            Period: 300
+            Stat: Sum
+            Metric:
+              Namespace: AWS/Lambda
+              MetricName: Errors
+              Dimensions: [{ Name: FunctionName, Value: booking }]
+      ComparisonOperator: GreaterThanOrEqualToThreshold
+      Threshold: 3
+      DatapointsToAlarm: 3
+      EvaluationPeriods: 5
+      TreatMissingData: notBreaching
+  Silence:
+    Type: AWS::CloudWatch::Alarm
+    Properties:
+      AlarmName: booking-silence
+      Namespace: CloudWatchSynthetics
+      MetricName: SuccessPercent
+      Dimensions: [{ Name: CanaryName, Value: test-booking }]
+      Statistic: Average
+      Period: 300
+      ComparisonOperator: LessThanThreshold
+      Threshold: 100
+      EvaluationPeriods: 2
+      TreatMissingData: breaching
+  CallSomebody:
+    Type: AWS::CloudWatch::CompositeAlarm
+    DependsOn: [TooManyErrors, Silence]
+    Properties:
+      AlarmName: booking-needs-a-person
+      AlarmRule: ALARM("booking-errors") OR ALARM("booking-silence")
+      AlarmActions: [!Ref Phone]

@@ -1,0 +1,20 @@
+{
+  "AWS::RDS::DBInstance": {
+    "DBInstanceIdentifier": "replace",
+    "DBInstanceClass": "short stop",
+    "AllocatedStorage": "none",
+    "BackupRetentionPeriod": "short stop"
+  },
+  "AWS::Lambda::Function": {
+    "FunctionName": "replace",
+    "MemorySize": "none",
+    "Timeout": "none"
+  },
+  "AWS::S3::Bucket": {
+    "BucketName": "replace"
+  },
+  "AWS::DynamoDB::Table": {
+    "TableName": "replace",
+    "BillingMode": "none"
+  }
+}

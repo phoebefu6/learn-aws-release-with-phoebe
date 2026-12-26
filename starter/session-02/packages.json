@@ -1,0 +1,14 @@
+{
+  "tested": {
+    "app.py": "version 114",
+    "texts.py": "version 114",
+    "settings.json": "{\"clinic_day_ends\": \"18:00\"}",
+    "libraries.txt": "calendar-tools 2.4.1"
+  },
+  "live": {
+    "app.py": "version 114",
+    "texts.py": "version 114",
+    "settings.json": "{\"clinic_day_ends\": \"18:00\"}",
+    "libraries.txt": "calendar-tools 2.5.0"
+  }
+}

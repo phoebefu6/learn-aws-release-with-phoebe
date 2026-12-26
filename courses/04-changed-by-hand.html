@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 4 of 6. Read a CloudFormation change before it happens, find what somebody changed by hand, protect your data, and use one file in many accounts. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Somebody changed it by hand - learn aws release with phoebe">
+<meta property="og:description" content="Session 4 of 6. Read a CloudFormation change before it happens, find what somebody changed by hand, protect your data, and use one file in many accounts. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-release-with-phoebe/courses/04-changed-by-hand.html">
+<!-- social:end -->
+<title>Session 4 · Somebody changed it by hand - learn aws release with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-release-with-phoebe</a> / Session 4 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">Run It and Release It with Phoebe · Session 4 of 6</div>
+<h1>Somebody changed it <span class="accent">by hand</span></h1>
+<p class="sub">One change looks like tidying up, and it would delete every booking. This session shows how to read a change before it happens, and what to do when the file is not the truth.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Preview, compare, repeat</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">A colleague sends you a small change for the booking system: more memory for the app, a queue for text messages, and a clearer name for the database. &quot;Only tidying up&quot;, says the message. If you say yes, the clinics will start tomorrow with an empty database.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A small tool that reads a change, names the data that is in danger, and shows whose work it would undo.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers previews, and changes that replace</span><h2>Read it before it happens</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">In CloudFormation, you describe the system in a file, and AWS makes it so. Some changes happen without anybody noticing. For others, AWS has to make the thing new.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Three kinds of change<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Kind</th><th>For example</th></tr><tr><td><strong>Nobody notices</strong></td><td>More memory for a Lambda function, more space for a database</td></tr><tr><td><strong>A short break</strong></td><td>Another size for a database server</td></tr><tr><td><strong>Made new: <strong>Replacement</strong></strong></td><td>Another name for a database, a table, a bucket or a function</td></tr></table><p>CloudFormation usually makes the new one first, then lets the others use it, and then deletes the old one. For a function, this is fine. For a database, the new one is empty.</p></div></details>
+<figure class="zoomable"><svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="A colleague changes only the name of the database in the file. CloudFormation cannot rename it. It makes a new, empty database, points the app to it, and then deletes the old one with all bookings.">
+<defs><filter id="uaSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="17" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="uaAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.uaH{font:800 13px Inter,sans-serif;fill:#1B2038}.uaS{font:400 12px Inter,sans-serif;fill:#1B2038}.uaA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#uaSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="90" width="170" height="64" rx="10" fill="#E6F8F0"/><rect x="290" y="40" width="220" height="64" rx="10" fill="#86DDB8"/><rect x="290" y="150" width="220" height="64" rx="10" fill="#C3CCEA"/><rect x="620" y="95" width="220" height="64" rx="10" fill="#FFFFFF"/><path d="M204 112 L285 78" marker-end="url(#uaAr)"/><path d="M616 118 L515 78" marker-end="url(#uaAr)"/><path d="M616 142 L515 180" marker-end="url(#uaAr)" stroke-dasharray="7 6"/><path d="M400 218 L400 252" marker-end="url(#uaAr)"/><rect x="290" y="256" width="220" height="44" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/></g>
+<text class="uaH" x="46" y="116">The file</text><text class="uaS" x="46" y="136">only a new name</text><text class="uaH" x="306" y="66">New database</text><text class="uaS" x="306" y="86">right name, no bookings</text><text class="uaH" x="306" y="176">Old database</text><text class="uaS" x="306" y="196">wrong name, all bookings</text><text class="uaH" x="636" y="121">Booking app</text><text class="uaS" x="636" y="141">now uses the new one</text><text class="uaS" x="306" y="283">deleted at the end</text><text class="uaA" x="226" y="74">1</text><text class="uaA" x="560" y="86">2</text><text class="uaA" x="414" y="240">3</text><text class="uaS" x="560" y="283">Automatic copies go with it.</text></svg><figcaption>🔍 Click to zoom - one new name, one empty database</figcaption></figure>
+<p><strong>Try it.</strong> Four small changes. Which ones are really small?</p>
+<div class="lp-box" id="change-lab"></div>
+<details class="card"><summary><span class="mode live">Live</span>Protect the data twice<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>There are two settings, and most people know only the first one:</p><table class="clean"><tr><th>Setting</th><th>Protects when</th></tr><tr><td><strong>DeletionPolicy</strong></td><td>Somebody removes it from the file, or deletes the whole stack</td></tr><tr><td><strong>UpdateReplacePolicy</strong></td><td>A change makes it new</td></tr></table><p>For a single RDS database, CloudFormation makes a last copy (a snapshot) before it deletes it, also if you write nothing. But for a replacement, the default is <strong>Delete</strong>. So write both:</p><div class='prompt-box good'><span class='label'>★ Both settings, and a lock</span>Database:
+  Type: AWS::RDS::DBInstance
+  DeletionPolicy: Snapshot
+  UpdateReplacePolicy: Snapshot
+  Properties:
+    DeletionProtection: true</div><p>A copy is not a running database. Bringing it back takes time, and the bookings made in between are not in it.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Look at the preview in the terminal<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ A change set</span>aws cloudformation create-change-set --stack-name booking \
+  --change-set-name add-memory --template-body file://booking.yaml
+aws cloudformation describe-change-set --stack-name booking \
+  --change-set-name add-memory \
+  --query "Changes[].ResourceChange.[LogicalResourceId,Action,Replacement]"</div><p>Look for <code>Remove</code>, and for <code>True</code> or <code>Conditional</code> in the last column. &quot;Conditional&quot; means: AWS cannot say yet. Treat it as yes.</p><p>These commands were not run on a real account.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers changes by hand</span><h2>The file is not the system</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">On a Friday evening, bookings were failing. T. Okafor opened the console, set the time limit to 15 seconds, and saved the evening. Nobody told the file. This difference is called <strong>drift</strong>.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 310" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three things are compared. The last file says the time limit is 5 seconds. Somebody set 15 by hand. The new file says 6. A normal preview compares only the two files. It shows 5 to 6 and does not mention the 15.">
+<defs><filter id="ubSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="25" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="ubAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.ubH{font:800 13px Inter,sans-serif;fill:#1B2038}.ubS{font:400 12px Inter,sans-serif;fill:#1B2038}.ubA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#ubSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="60" y="60" width="200" height="70" rx="10" fill="#FFFFFF"/><rect x="340" y="180" width="200" height="70" rx="10" fill="#86DDB8"/><rect x="620" y="60" width="200" height="70" rx="10" fill="#C3CCEA"/><path d="M264 95 L615 95" marker-end="url(#ubAr)"/><path d="M160 134 L160 215 L335 215" marker-end="url(#ubAr)" stroke-dasharray="7 6"/><path d="M720 134 L720 215 L545 215" marker-end="url(#ubAr)" stroke-dasharray="7 6"/></g>
+<text class="ubH" x="76" y="90">Last file</text><text class="ubS" x="76" y="110">time limit: 5 seconds</text><text class="ubH" x="356" y="210">Really there</text><text class="ubS" x="356" y="230">time limit: 15 seconds</text><text class="ubH" x="636" y="90">New file</text><text class="ubS" x="636" y="110">time limit: 6 seconds</text><text class="ubA" x="350" y="82">THE NORMAL PREVIEW: 5 TO 6</text><text class="ubS" x="176" y="176">Did somebody change it?</text><text class="ubS" x="560" y="176">What will be undone?</text><text class="ubS" x="60" y="290">T. Okafor set it to 15 on a Friday evening, because bookings were failing. Tomorrow, they will fail again.</text></svg><figcaption>🔍 Click to zoom - a normal preview compares two files, and does not look at the real system</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Ask what is really there<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Find the differences</span>aws cloudformation detect-stack-drift --stack-name booking
+aws cloudformation describe-stack-resource-drifts --stack-name booking \
+  --stack-resource-drift-status-filters MODIFIED DELETED</div><p>Three limits:</p><ul><li>It compares only what the file says. If you never wrote a time limit, a change of it is not reported.</li><li>It does not look at the code of a Lambda function.</li><li>It looks when you ask. So ask every night, and send the answer to somebody.</li></ul></div></details>
+<details class="card"><summary><span class="mode live">Live</span>A preview that also looks at the real system<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A newer kind of change set compares all three: the old file, the new file and the real system. In the terminal, add <code>--deployment-mode REVERT_DRIFT</code> when you create it. As the name says, it also <strong>puts everything back</strong> to what the file says, even if your change did not touch it. So read the list, and ask first.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Ask why before you put it back<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Somebody had a reason on Friday evening. Perhaps 15 seconds is right, and the file is wrong. Then change the file. If you only put it back, the fault returns, and next time, nobody will tell you what they changed.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Go deeper<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p><a href="https://phoebefu6.github.io/learn-terraform-with-phoebe/">Terraform ↗</a> asks the same questions with another tool. <a href="https://phoebefu6.github.io/learn-gitlab-scalr-aws-with-phoebe/">GitLab, Scalr and AWS ↗</a>, session 6, is about finding drift in a team.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers many accounts</span><h2>One file, many accounts</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Brackenhall has an account for test, one for live and one for tools. All of them need the same alarms and the same log settings. <strong>StackSets</strong> put one file into many accounts and regions.</p>
+<details class="card" open><summary><span class="mode live">Live</span>Do not change all of them at once<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Setting</th><th>Question</th></tr><tr><td><strong>Maximum concurrent accounts</strong></td><td>How many are changed at the same time?</td></tr><tr><td><strong>Failure tolerance</strong></td><td>How many may fail before it stops? This counts for each region</td></tr><tr><td><strong>Region order</strong></td><td>Which region is first?</td></tr></table><p>This is session 3 again, with accounts instead of patients. Begin with the test account. Allow 0 failures. Then do the others.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Who may change what<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A <strong>stack policy</strong> says which parts of a stack an update may touch. You can use it to forbid every replacement of the database. It is a good second lock, but it only knows CloudFormation. Somebody with enough rights can still delete the database in the console.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Names make trouble<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>If you give a thing a fixed name, CloudFormation cannot replace it for you while the name stays the same, because two things cannot have one name. Without a fixed name, AWS chooses one, and replacing works. So give fixed names only where people or other systems need them.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>&quot;It is only a name.&quot;</strong> Say to a colleague: &quot;I looked at the preview. This line makes a new, empty database. Shall we put a label on it instead?&quot; A tag is changed without a break, and it can hold any clear name you like.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Stop the harmless-looking change</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get the last file, the new file from your colleague, and what is really there. Say what will happen, and give an answer: go, ask or stop. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="4" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>file.json</code> and <code>new.json</code> in <code>starter/session-04</code>, next to each other. Find the four differences. Then find the two changes in <code>live.json</code> that somebody made by hand.</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-04
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> In <code>plan</code>, the worst effect counts. If you do not know what a change does, expect the worst.</p><div class="prompt-box good"><span class="label">★ The five functions</span>drift(file, live)               what somebody changed by hand
+plan(file, new, effects)        add, remove, replace, short stop, none
+danger(steps, file)             data without protection
+overwritten(by_hand, file, new) whose work will be undone
+answer(dangerous, undone)       go, ask or stop</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. One of the changes by hand will be undone, and the other will not. Why?</p><div class="prompt-box good"><span class="label">★ What you should see</span>Changed by hand since the last release
+  Database      BackupRetentionPeriod: the file says 7, really 14
+  BookingFn     Timeout: the file says 5, really 15
+
+What the new file will do
+  BookingFn     none
+  Database      replace
+  Queue         add
+
+Data in danger:        Database
+Work that is undone:   BookingFn Timeout
+Answer:                stop</div></div><div class="step"><p><strong>Write to your colleague (3 min).</strong> Three sentences: what is good, what you want to change, and what you need to know from T. Okafor. Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good message.</strong> "Thank you, the memory and the new queue can go today. The new name for the database is a problem: AWS cannot rename it here, so it would make an empty one and delete the old one. Could we use a tag for the clear name? And one question for T. Okafor: the time limit of the app is 15 seconds now, and your file sets it to 6. Why did you need 15?"</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def drift(file: dict, live: dict) -&gt; dict:
+    """What somebody changed by hand: {resource: {property: (in the file, really)}}, or {resource: "gone"}.
+
+    Compare only the properties that the file sets. Leave out resources without a difference.
+    """
+    found = {}
+    for name, resource in file.items():
+        if name not in live:
+            found[name] = "gone"
+            continue
+        changed = {p: (v, live[name].get(p)) for p, v in resource["set"].items() if live[name].get(p) != v}
+        if changed:
+            found[name] = changed
+    return found
+
+
+def plan(file: dict, new: dict, effects: dict) -&gt; dict:
+    """What the change will do: {resource: "add", "remove", "none", "short stop" or "replace"}. Leave out what stays the same.
+
+    If several properties change, the worst effect counts. If a property is not in `effects`, expect the worst: "replace".
+    """
+    order, found = ["none", "short stop", "replace"], {}
+    for name in sorted(file.keys() | new.keys()):
+        if name not in new:
+            found[name] = "remove"
+        elif name not in file:
+            found[name] = "add"
+        else:
+            a, b = file[name]["set"], new[name]["set"]
+            changed = [p for p in a.keys() | b.keys() if a.get(p) != b.get(p)]
+            if changed:
+                known = effects.get(new[name]["type"], {})
+                found[name] = max((known.get(p, "replace") for p in changed), key=order.index)
+    return found
+
+
+def danger(steps: dict, file: dict) -&gt; list[str]:
+    """Resources that hold data, and would be removed or replaced without protection ("keep" is false). Sorted."""
+    return sorted(name for name, what in steps.items() if what in ("remove", "replace") and file[name]["type"] in HOLDS_DATA and not file[name]["keep"])
+
+
+def overwritten(by_hand: dict, file: dict, new: dict) -&gt; list[tuple]:
+    """Changes made by hand that this change would undo: [(resource, property)], sorted.
+
+    A normal update only touches properties that are different between the old and the new file.
+    """
+    return sorted((name, p) for name, changed in by_hand.items() if changed != "gone" and name in new
+                  for p in changed if file[name]["set"].get(p) != new[name]["set"].get(p))
+
+
+def answer(dangerous: list, undone: list) -&gt; str:
+    """"stop" if data is in danger, "ask" if work done by hand would be undone, or else "go"."""
+    return "stop" if dangerous else "ask" if undone else "go"</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: protect it, then ask again<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>Set <code>keep</code> to true for the database in both files, and run the report again. The answer changes from &quot;stop&quot; to &quot;ask&quot;. Is that right? What will the clinics see tomorrow morning? Change <code>answer</code> so that it says what you would want to know.</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 5</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Give it both files, and ask whether the change is safe. Does it see the new name? Does it ask what is really there?</li><li><strong>Look for one change by hand</strong> in a system at work. Who made it, and why? Is it in the file now?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 4 in your passport.</p><div class="quiz-q" data-answer="2"><p class="qtext">1 · You change only the name of an RDS database in the file. What does CloudFormation do?</p><button class="qopt" type="button">A · It renames the database, and nobody notices</button><button class="qopt" type="button">B · It refuses, because names cannot change</button><button class="qopt" type="button">C · It makes a new, empty database, and then deletes the old one</button><button class="qopt" type="button">D · It copies the data into the new one</button><p class="qwhy">A new name means a replacement. The data does not move by itself. Look for &quot;Replacement: True&quot; in the preview.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">2 · For a single RDS database, the file says nothing about protection. An update replaces the database. What happens to the old one?</p><button class="qopt" type="button">A · It is deleted, because the default for a replacement is Delete</button><button class="qopt" type="button">B · AWS always keeps it for 35 days</button><button class="qopt" type="button">C · It is renamed</button><button class="qopt" type="button">D · It keeps running, and you pay for both</button><p class="qwhy">DeletionPolicy has a safe default for this database, but UpdateReplacePolicy does not. Write both.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">3 · Somebody changed a time limit by hand. You make a normal change set that does not touch it. What do you see?</p><button class="qopt" type="button">A · The change by hand, in red</button><button class="qopt" type="button">B · An error</button><button class="qopt" type="button">C · The old value</button><button class="qopt" type="button">D · Nothing about it</button><p class="qwhy">A normal change set compares the old file with the new file. Ask for drift, or use a change set that looks at the real system too.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS CloudFormation User Guide and template reference</span><span class="note">Kinds of change, both protection settings, drift and its limits, change sets, StackSets, stack policies; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Effects of each change</span><span class="note">From the pages for RDS, Lambda, DynamoDB and S3. A database port, for example, is described differently on two AWS pages, so always look at the preview</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">CloudOps Engineer exam guide</span><span class="note">Domain 3 in part: files for infrastructure, many accounts</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">DevOps Engineer exam guide</span><span class="note">Domains 2 and 6 in part</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">AWS CDK, SAM and AWS Config</span><span class="note">Named in the exams, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The people, files and changes are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 4 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Preview first</b><span>Look for Remove and Replacement.</span></div><div class="cheat-item"><b>New name</b><span>Often a new, empty thing.</span></div><div class="cheat-item"><b>Two policies</b><span>One for deleting, one for replacing.</span></div><div class="cheat-item"><b>Drift</b><span>The file is a wish. Ask what is there.</span></div><div class="cheat-item"><b>Ask why</b><span>A change by hand had a reason.</span></div><div class="cheat-item"><b>Many accounts</b><span>Few at a time, stop at a failure.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Repair it without logging in. Every week, the same program gets stuck, and somebody has to get up to restart it. Next, you let the system do it, and you teach it when to stop.</p></div>
+<footer class="pagefoot"><span>Session 4 of 6 · learn-aws-release-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="03-who-sees-the-bad-version.html">← Prev: How many patients see the bad version?</a> &nbsp;·&nbsp; <a href="05-repair-without-logging-in.html">Next: Repair it without logging in →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

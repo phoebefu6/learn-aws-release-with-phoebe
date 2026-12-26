@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 1 of 6. Set an alarm that finds real faults, notices silence, and does not wake anyone for nothing. CloudWatch alarms, missing data and combined alarms. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Wake me for the right thing - learn aws release with phoebe">
+<meta property="og:description" content="Session 1 of 6. Set an alarm that finds real faults, notices silence, and does not wake anyone for nothing. CloudWatch alarms, missing data and combined alarms. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-release-with-phoebe/courses/01-wake-me-for-the-right-thing.html">
+<!-- social:end -->
+<title>Session 1 · Wake me for the right thing - learn aws release with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-release-with-phoebe</a> / Session 1 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">Run It and Release It with Phoebe · Session 1 of 6</div>
+<h1>Wake me for <span class="accent">the right thing</span></h1>
+<p class="sub">One week, three real faults, and a phone that rang 42 times. This session shows how to set an alarm that people still believe after a month.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Measure, wait, listen</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Brackenhall Clinics, a constructed group of four clinics, now takes bookings online, day and night. Last week the phone of the person on duty rang 42 times. 32 of those calls were for nothing. And on Thursday morning, when nobody could book for 50 minutes, it did not ring at all. A patient told them.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A tested alarm that finds all three real faults of the week, with four calls and none for nothing. And you can explain why.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers choosing what to measure</span><h2>Measure what patients feel</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A server can be busy while every patient is happy. It can also be quiet because nobody can reach it. So start with the question that a patient would ask: did my booking work?</p>
+<details class="card" open><summary><span class="mode live">Live</span>Numbers for a person, numbers for a search<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Number</th><th>Use it to</th></tr><tr><td><strong>Share of requests that fail</strong></td><td>Call somebody</td></tr><tr><td><strong>How long the slowest requests take</strong></td><td>Call somebody, if patients have to wait</td></tr><tr><td><strong>A test booking gets no answer</strong></td><td>Call somebody</td></tr><tr><td><strong>Processor, memory, queue length</strong></td><td>Find the cause after the call. Do not call for these alone</td></tr></table><p>For waiting time, do not use the average. Use p95 or p99. A p95 of 4 seconds means that 5 of 100 requests took longer than 4 seconds. The average can hide them.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>A share needs enough requests<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>At three in the morning, two people try to book, and one booking fails. That is 50% errors. It is also one person.</p><p>So count the requests first. If there were fewer than 20 in five minutes, do not judge. CloudWatch can calculate this for you, with a formula instead of a single number:</p><div class='prompt-box good'><span class='label'>★ Metric math</span>IF(requests &gt;= 20, 100 * errors / requests, 0)</div><p>This has a price. A fault at night, when few people book, will not start this alarm. The test booking in part 3 closes part of that gap.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>From a log line to a number<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>If your program only writes logs, a <strong>metric filter</strong> can count lines, for example every line with <code>ERROR</code>. Two things surprise people. It counts only lines that arrive after you create it. And without a match there is no number at all, unless you set the default value to 0.</p><p><a href="https://phoebefu6.github.io/learn-aws-foundation-with-phoebe/">AWS Foundation ↗</a>, session 6, explains logs and the road from an alarm to a person.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>What it costs<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Part</th><th>Price</th></tr><tr><td><strong>An alarm on one number</strong></td><td>$0.10 a month</td></tr><tr><td><strong>An alarm made from other alarms</strong></td><td>$0.50 a month</td></tr><tr><td><strong>Your own number (custom metric)</strong></td><td>$0.30 a month</td></tr><tr><td><strong>Logs</strong></td><td>$0.50 for each GB you send</td></tr></table><p>US East, from AWS's own examples, read in December 2026. Each month, 10 alarm metrics and 5 GB of logs are free. The alarm with the formula above uses two numbers, so count it as two.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers alarms: how many bad steps, and when it calls</span><h2>Bad for how long?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Networks have short hiccups, and many repair themselves. If you call for the first bad step, you are fast and often wrong. If you wait for a full hour, you are sure and too late.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Thirteen steps of five minutes. One single step is bad, and then it is fine again. Later, five of six steps are bad. An alarm on one bad step calls three times. An alarm on three of the last five steps calls once, during the real fault.">
+<defs><filter id="raSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="11" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="raAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.raH{font:800 13px Inter,sans-serif;fill:#1B2038}.raS{font:400 12px Inter,sans-serif;fill:#1B2038}.raA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#raSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M180 200 L850 200"/><path d="M180 176 L850 176" stroke-dasharray="7 6"/><rect x="190" y="197" width="30" height="3" rx="4" fill="#C3CCEA"/><rect x="240" y="192" width="30" height="8" rx="4" fill="#C3CCEA"/><rect x="290" y="197" width="30" height="3" rx="4" fill="#C3CCEA"/><rect x="340" y="96" width="30" height="104" rx="4" fill="#C3CCEA"/><rect x="390" y="197" width="30" height="3" rx="4" fill="#C3CCEA"/><rect x="440" y="192" width="30" height="8" rx="4" fill="#C3CCEA"/><rect x="490" y="197" width="30" height="3" rx="4" fill="#C3CCEA"/><rect x="540" y="128" width="30" height="72" rx="4" fill="#86DDB8"/><rect x="590" y="104" width="30" height="96" rx="4" fill="#86DDB8"/><rect x="640" y="192" width="30" height="8" rx="4" fill="#C3CCEA"/><rect x="690" y="88" width="30" height="112" rx="4" fill="#86DDB8"/><rect x="740" y="112" width="30" height="88" rx="4" fill="#86DDB8"/><rect x="790" y="128" width="30" height="72" rx="4" fill="#86DDB8"/><circle cx="355" cy="242" r="8" fill="#FFFFFF"/><circle cx="555" cy="242" r="8" fill="#27315C"/><circle cx="705" cy="242" r="8" fill="#27315C"/><circle cx="705" cy="286" r="8" fill="#27315C"/></g>
+<text class="raA" x="30" y="60">ERRORS</text><text class="raS" x="30" y="80">in each step</text><text class="raS" x="30" y="180">limit: 3%</text><text class="raA" x="30" y="246">1 OF 1</text><text class="raA" x="30" y="290">3 OF 5</text><text class="raS" x="312" y="84">over in 5 minutes</text><text class="raS" x="560" y="76">a real fault</text><text class="raS" x="732" y="246">three calls, one for nothing</text><text class="raS" x="732" y="290">one call, 15 minutes later</text></svg><figcaption>🔍 Click to zoom - one short bad moment, and one real fault</figcaption></figure>
+<p>In CloudWatch, a step is called a <strong>period</strong>. You choose how many of the last periods must be bad, such as 3 of 5. They do not have to come one after the other.</p>
+<p><strong>Try it.</strong> This is the whole week. Can you find all three faults, with no call for nothing? Then make the longest wait as short as you can.</p>
+<div class="lp-box" id="alarm-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>It calls once, not every minute<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>An alarm has three states: <code>OK</code>, <code>ALARM</code> and <code>INSUFFICIENT_DATA</code>. It sends its message only when the state changes. If the first message is lost, there is no second one while the state stays the same.</p><p>So decide what happens when nobody answers. Who is called after ten minutes? A tool for people on duty can do this. A plain email cannot.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Let CloudWatch learn what is normal<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>With <strong>anomaly detection</strong>, CloudWatch learns a band from up to two weeks of numbers. The alarm starts when a number leaves the band. This is useful for the number of requests, which is high on Monday morning and low at night.</p><p>For errors, a fixed limit is usually better. If a service fails a little every day, the band learns that failing is normal.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers missing data and combined alarms</span><h2>Silence is also a message</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">On Thursday at 08:10, the whole booking service stopped. There were no errors, because there were no requests to count. For the alarm, nothing was wrong.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Two moments with no requests. On Thursday at 02:45 nobody books, and the test booking still gets an answer, so all is well. At 08:10 there are no requests either, but the test booking gets no answer, so somebody has to be called.">
+<defs><filter id="rbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="rbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.rbH{font:800 13px Inter,sans-serif;fill:#1B2038}.rbS{font:400 12px Inter,sans-serif;fill:#1B2038}.rbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#rbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="170" y="60" width="190" height="70" rx="10" fill="#FFFFFF"/><rect x="400" y="60" width="190" height="70" rx="10" fill="#86DDB8"/><rect x="660" y="60" width="190" height="70" rx="10" fill="#FFFFFF"/><rect x="170" y="166" width="190" height="70" rx="10" fill="#FFFFFF"/><rect x="400" y="166" width="190" height="70" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="660" y="166" width="190" height="70" rx="10" fill="#C3CCEA"/><path d="M594 95 L654 95" marker-end="url(#rbAr)"/><path d="M594 201 L654 201" marker-end="url(#rbAr)"/></g>
+<text class="rbA" x="170" y="42">REQUESTS FROM PATIENTS</text><text class="rbA" x="400" y="42">TEST BOOKING</text><text class="rbA" x="660" y="42">WHAT IT MEANS</text><text class="rbH" x="30" y="92">Thursday</text><text class="rbS" x="30" y="112">02:45</text><text class="rbH" x="30" y="198">Thursday</text><text class="rbS" x="30" y="218">08:10</text><text class="rbH" x="186" y="92">none</text><text class="rbS" x="186" y="112">people sleep</text><text class="rbH" x="186" y="198">none</text><text class="rbS" x="186" y="218">the page does not open</text><text class="rbH" x="416" y="92">answered</text><text class="rbS" x="416" y="112">every five minutes</text><text class="rbH" x="416" y="198">no answer</text><text class="rbS" x="416" y="218">two times in a row</text><text class="rbH" x="676" y="92">All is well</text><text class="rbS" x="676" y="112">let everybody sleep</text><text class="rbH" x="676" y="198">Nobody can book</text><text class="rbS" x="676" y="218">call after 10 minutes</text><text class="rbS" x="30" y="276">Without the test booking, both lines look the same.</text></svg><figcaption>🔍 Click to zoom - the same empty line, with two meanings</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Tell the alarm what &quot;nothing&quot; means<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Setting</th><th>When no number arrives</th></tr><tr><td><strong>missing</strong></td><td>The default. If all are missing, the state becomes INSUFFICIENT_DATA</td></tr><tr><td><strong>notBreaching</strong></td><td>Counts as good. Right for errors at night</td></tr><tr><td><strong>breaching</strong></td><td>Counts as bad. Right for something that must always be there</td></tr><tr><td><strong>ignore</strong></td><td>The state stays as it is</td></tr></table><p>If you choose <code>breaching</code> for the errors, the phone rings every night. So give each question its own alarm: one for errors, and one for silence.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Make sure that silence is never normal<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>Let a small program make a test booking every five minutes, day and night. Now a missing answer always means trouble. In AWS, CloudWatch Synthetics does this. It calls such a program a <strong>canary</strong>.</p><p>Look at the price first. Every five minutes is about 8,640 runs a month, and only 100 are free. A small Lambda function on a schedule can do a simple test too.</p><p>Use a patient who does not exist, and remove the test bookings from the reports.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>One problem, one call<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>When a service goes down, five alarms can start in the same minute. A <strong>composite alarm</strong> looks at other alarms and makes one call. The alarms below it stay useful, because they show where to look.</p><div class='prompt-box good'><span class='label'>★ The rule</span>ALARM(&quot;booking-errors&quot;) OR ALARM(&quot;booking-silence&quot;)</div><p>You can also give it a <strong>suppressor</strong>: another alarm that keeps it quiet, for example during planned work.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>The three alarms in CloudFormation<span class="mini">3 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ Too many errors</span>TooManyErrors:
+  Type: AWS::CloudWatch::Alarm
+  Properties:
+    AlarmName: booking-errors
+    Metrics:
+      - Id: rate
+        Expression: IF(requests &gt;= 20, 100 * errors / requests, 0)
+      - Id: requests
+        ReturnData: false
+        MetricStat:
+          Period: 300
+          Stat: Sum
+          Metric:
+            Namespace: AWS/Lambda
+            MetricName: Invocations
+            Dimensions: [{ Name: FunctionName, Value: booking }]
+      - Id: errors
+        ReturnData: false
+        MetricStat:
+          Period: 300
+          Stat: Sum
+          Metric:
+            Namespace: AWS/Lambda
+            MetricName: Errors
+            Dimensions: [{ Name: FunctionName, Value: booking }]
+    ComparisonOperator: GreaterThanOrEqualToThreshold
+    Threshold: 3
+    DatapointsToAlarm: 3
+    EvaluationPeriods: 5
+    TreatMissingData: notBreaching</div><div class='prompt-box good'><span class='label'>★ Silence, and the one that calls</span>Silence:
+  Type: AWS::CloudWatch::Alarm
+  Properties:
+    AlarmName: booking-silence
+    Namespace: CloudWatchSynthetics
+    MetricName: SuccessPercent
+    Dimensions: [{ Name: CanaryName, Value: test-booking }]
+    Statistic: Average
+    Period: 300
+    ComparisonOperator: LessThanThreshold
+    Threshold: 100
+    EvaluationPeriods: 2
+    TreatMissingData: breaching
+CallSomebody:
+  Type: AWS::CloudWatch::CompositeAlarm
+  DependsOn: [TooManyErrors, Silence]
+  Properties:
+    AlarmName: booking-needs-a-person
+    AlarmRule: ALARM("booking-errors") OR ALARM("booking-silence")
+    AlarmActions: [!Ref Phone]</div><p>AWS's template checker accepts this file. It has not been run on a real account. The whole file is <code>starter/session-01/alarm-example.yaml</code>.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>A good call says what to do.</strong> &quot;ALARM: booking-errors&quot; helps nobody at 03:00. Write: &quot;12 of 100 bookings have failed since 10:00. First step: was there a release today? Then go back.&quot; <a href="https://phoebefu6.github.io/learn-data-reliability-with-phoebe/">Data Reliability ↗</a>, session B4, shows how to write the page that this message links to.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Build the alarm</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">You get one week of numbers and the three things that really went wrong. Build an alarm that finds them. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="1" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>starter/session-01/numbers.csv</code>. Compare Thursday 02:45 with Thursday 08:10. Nobody books in either of them. What does the file show?</p><div class="prompt-box good"><span class="label">★ From the file</span>time,requests,errors,test
+Thu 02:45,,,1
+Thu 02:50,,,1
+Thu 08:05,68,1,1
+Thu 09:00,74,0,1</div></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-01
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>states</code> is the important one. First turn every value into good or bad. Then count the last few.</p><div class="prompt-box good"><span class="label">★ The five functions</span>rate(row, least)                    errors for every 100 requests, or None
+states(values, bad, m, n, missing)  OK or ALARM after each step
+either(first, second)               one alarm made from two
+calls(found)                        when the phone rings
+judge(called, faults)               found, and called for nothing</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. Read it from top to bottom. What does each line repair, and what does it cost?</p><div class="prompt-box good"><span class="label">★ What you should see</span>alarm                     calls  for nothing  bad release      silence    slow leak
+one bad step, 5%             42           32        5 min       missed       20 min
+3 of 3, 5%                    8            5       15 min       missed      110 min
+and silence is bad           20           16       15 min       15 min      110 min
+3 of 5, 3%, 20 requests       3            0       15 min       missed       30 min
+and the test booking          4            0       15 min       10 min       30 min</div></div><div class="step"><p><strong>Tell the team (3 min).</strong> Out loud, in under a minute: which alarm do you want, and what will it not find? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "I want the last one. Last week it would have called four times, each time for a real problem. The old alarm called 42 times, and missed the worst one, because it only counted errors and there was nothing to count. The price is time: we now hear about a bad release after 15 minutes, not 5. And a small fault at night, with only a few bookings, will wait until the morning."</p></div><div class="callout tip"><p><strong>Is this proof?</strong> No. You chose the settings after you saw the week, so they fit this week. Try them on another week before you trust them: <code>python3 drill.py another_week.csv</code>. All three faults are found again, but this time there is one call for nothing.</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def rate(row: dict, least: int = 1) -&gt; float | None:
+    """Errors for every 100 requests. None if nothing was measured, or if there were fewer than `least` requests."""
+    if row["requests"] is None or row["requests"] &lt; least:
+        return None
+    return 100 * row["errors"] / row["requests"]
+
+
+def states(values: list, bad, m: int, n: int, missing: str = "good") -&gt; list[str]:
+    """The state of the alarm after each step: "ALARM" if at least m of the last n values are bad, or else "OK".
+
+    `bad` is a function: bad(value) is True or False. It cannot work with None.
+    `missing` says what a None counts as: "good" or "bad". Before the first value, there is nothing to count.
+    """
+    marks = [missing == "bad" if value is None else bad(value) for value in values]
+    return ["ALARM" if sum(marks[max(0, i - n + 1):i + 1]) &gt;= m else "OK" for i in range(len(marks))]
+
+
+def either(first: list[str], second: list[str]) -&gt; list[str]:
+    """One alarm made from two: "ALARM" while at least one of them is in "ALARM"."""
+    return ["ALARM" if "ALARM" in pair else "OK" for pair in zip(first, second)]
+
+
+def calls(found: list[str]) -&gt; list[int]:
+    """The steps in which somebody is called: only when the state changes to "ALARM", not while it stays there."""
+    return [i for i, state in enumerate(found) if state == "ALARM" and (i == 0 or found[i - 1] != "ALARM")]
+
+
+def judge(called: list[int], faults: list[tuple]) -&gt; dict:
+    """Compare the calls with what really happened: {"found": {name: minutes until the first call}, "for_nothing": number}.
+
+    A fault that got no call is not in "found". Each step ends five minutes after it starts, and the call comes at
+    its end. So a call in the first step of a fault comes after 5 minutes.
+    """
+    found, for_nothing = {}, 0
+    for step in called:
+        name = next((name for name, start, end in faults if start &lt;= step &lt; end), None)
+        if name is None:
+            for_nothing += 1
+        elif name not in found:
+            start = next(s for f, s, _ in faults if f == name)
+            found[name] = (step - start + 1) * STEP
+    return {"found": found, "for_nothing": for_nothing}</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: why did it call twice for the slow leak?<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>Four calls for three faults. The slow leak got two, because the errors fell below the limit for a moment, and then came back. Change your alarm so that it goes back to OK only after, for example, 6 good steps in a row.</p><p>Then ask the opposite question: what can go wrong if an alarm stays on too long?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 2</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Give it <code>numbers.csv</code> without <code>faults.csv</code>, and ask for a good alarm. Does it notice Thursday morning?</li><li><strong>Look at your last ten alarms at work.</strong> After how many did somebody do something? What would you do with the others?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 1 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · The booking service is down from 08:10 to 09:00. Your alarm on the share of errors stays OK. Why?</p><button class="qopt" type="button">A · The limit is too high</button><button class="qopt" type="button">B · Nothing was measured, so there were no errors</button><button class="qopt" type="button">C · It waits for 3 of 5 steps</button><button class="qopt" type="button">D · CloudWatch was down too</button><p class="qwhy">No requests means no errors. Watch for silence with a second alarm, on something that always happens, such as a test booking.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · An alarm is set to 3 of 5, with a limit of 3%. The last five steps are 9%, 0%, 12%, 1% and 4%. What is its state?</p><button class="qopt" type="button">A · OK, because the last three are not all bad</button><button class="qopt" type="button">B · OK, because the average is low</button><button class="qopt" type="button">C · INSUFFICIENT_DATA</button><button class="qopt" type="button">D · ALARM</button><p class="qwhy">9, 12 and 4 are at or above the limit. That is three of the last five. They do not have to come one after the other.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · An alarm sent an email at 02:00. Nobody saw it, and the fault goes on. What does the alarm do next?</p><button class="qopt" type="button">A · Nothing, until its state changes again</button><button class="qopt" type="button">B · It sends an email every minute</button><button class="qopt" type="button">C · It sends an email every hour</button><button class="qopt" type="button">D · It calls a second person</button><p class="qwhy">An alarm sends its message when the state changes. If you want a second try or a second person, you need something that does this.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">CloudWatch User Guide: alarm evaluation, missing data, composite alarms, anomaly detection, metric math</span><span class="note">Periods, 3 of 5, the four settings for missing data, when an alarm acts; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">CloudWatch Logs User Guide: metric filters</span><span class="note">Counts only new lines, default value; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified CloudOps Engineer - Associate exam guide</span><span class="note">Tasks 1.1 and 1.2 in part: metrics, alarms and filters</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Certified DevOps Engineer - Professional exam guide</span><span class="note">Tasks 4.1 to 4.3 in part: collecting, checking and automating</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">CloudWatch agent, dashboards, X-Ray</span><span class="note">Named in both exams, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The week, the faults and the calls are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 1 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Measure what patients feel</b><span>Processor load helps you search. It is no reason to call.</span></div><div class="cheat-item"><b>Count first</b><span>One error in two requests is 50%, and one person.</span></div><div class="cheat-item"><b>3 of 5</b><span>Ignores a hiccup, finds a fault.</span></div><div class="cheat-item"><b>Silence</b><span>No requests, no errors, no alarm. Test it yourself.</span></div><div class="cheat-item"><b>One call</b><span>Many alarms below, one that rings.</span></div><div class="cheat-item"><b>Every call needs a first step</b><span>If nobody has to act, do not ring.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>Build it once. All tests passed, and still patients got a version that nobody had tested. Next, you follow one release from the first test to the clinics, and find the place where it changed.</p></div>
+<footer class="pagefoot"><span>Session 1 of 6 · learn-aws-release-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="../index.html">← Course home</a> &nbsp;·&nbsp; <a href="02-build-it-once.html">Next: Build it once →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/week.js?v=1"></script>
+<script src="../assets/s01-live.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

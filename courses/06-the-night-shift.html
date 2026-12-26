@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 6 of 6. One hour, three things broken. Stop the harm first, find a blocked connection, and get lost bookings back without losing new ones. Ends with a 60-minute live incident and a report.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="The night shift - learn aws release with phoebe">
+<meta property="og:description" content="Session 6 of 6. One hour, three things broken. Stop the harm first, find a blocked connection, and get lost bookings back without losing new ones. Ends with a 60-minute live incident and a report.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-release-with-phoebe/courses/06-the-night-shift.html">
+<!-- social:end -->
+<title>Session 6 · The night shift - learn aws release with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-release-with-phoebe</a> / Session 6 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">Run It and Release It with Phoebe · Session 6 of 6</div>
+<h1>The <span class="accent">night shift</span></h1>
+<p class="sub">A release, the network and the data go wrong on the same morning. One hour, three messages, and a report at the end.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">80 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Stop, restore, connect</span><span class="a3" style="flex:12.0">15-75 · Live incident</span><span class="a4" style="flex:1.2">75-80 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Monday, 09:15. The alarm rings: 12% of bookings are failing. You have a release line, a way back, a network log and copies of the data. You also have four clinics on the phone. Everything that you need is in the first five sessions. Now you need it all in one hour.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A report about a real hour of work: what happened, what you did, how long patients waited, and what will change.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers the first minutes</span><h2>Stop the harm first</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">When something breaks, everybody wants to know why. Patients do not. They want to book. So first make it work again, also if you do not know the reason yet.</p>
+<p><strong>Try it.</strong> The same Monday, four decisions. What do you do?</p>
+<div class="lp-box" id="first-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Ask what changed<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Most trouble begins with a change. Look at the last 30 minutes: releases, settings, network rules, certificates, a new list of holidays. If you can go back safely, go back first, and look for the reason later. If it does not help, there may be a <strong>second</strong> cause.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Three jobs, also in a small team<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Job</th><th>What this person does</th></tr><tr><td><strong>Leads</strong></td><td>Decides what is next. Does not type</td></tr><tr><td><strong>Repairs</strong></td><td>Looks, tries, says out loud what they do</td></tr><tr><td><strong>Talks</strong></td><td>Tells the clinics what works, what does not, and when the next news comes</td></tr></table><p>If you are alone, you have all three jobs. Then set a clock for the third one. Every 20 minutes, stop and write two sentences, even if there is nothing new.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Write down times while you work<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Open an empty file, and write one line for each thing: 09:21, went back to R-130. It takes five seconds, and afterwards, nobody can remember it. This file is the first half of your report.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers getting data back</span><h2>The copy is not the answer</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">Going back to the old program did not bring the bookings back. For data, AWS keeps a history. You can ask for the table as it was at a moment in the past. You get it as a <strong>new</strong> table, beside the live one.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 320" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The table as it was at 08:59 is restored to a second table beside the live one. A comparison finds the lost bookings. 18 go back to the live table. Three were cancelled by patients and stay away. Two times are taken by somebody else, so a person calls.">
+<defs><filter id="waSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="19" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="waAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.waH{font:800 13px Inter,sans-serif;fill:#1B2038}.waS{font:400 12px Inter,sans-serif;fill:#1B2038}.waA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#waSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="50" width="190" height="70" rx="10" fill="#E6F8F0"/><rect x="30" y="190" width="190" height="70" rx="10" fill="#C3CCEA"/><rect x="330" y="115" width="170" height="76" rx="10" fill="#FFFFFF"/><rect x="630" y="36" width="220" height="60" rx="10" fill="#86DDB8"/><rect x="630" y="126" width="220" height="60" rx="10" fill="#FFFFFF"/><rect x="630" y="216" width="220" height="60" rx="10" fill="#FFFFFF"/><path d="M224 88 L325 138" marker-end="url(#waAr)"/><path d="M224 224 L325 170" marker-end="url(#waAr)"/><path d="M504 138 L625 72" marker-end="url(#waAr)"/><path d="M504 154 L625 156" marker-end="url(#waAr)"/><path d="M504 170 L625 240" marker-end="url(#waAr)"/></g>
+<text class="waH" x="46" y="80">Copy</text><text class="waS" x="46" y="100">as it was at 08:59</text><text class="waH" x="46" y="220">Live table</text><text class="waS" x="46" y="240">goes on changing</text><text class="waH" x="346" y="146">Compare</text><text class="waS" x="346" y="166">what is missing?</text><text class="waH" x="646" y="62">18 go back</text><text class="waS" x="646" y="82">nobody changed them</text><text class="waH" x="646" y="152">3 stay away</text><text class="waS" x="646" y="172">the patient cancelled</text><text class="waH" x="646" y="242">2 need a call</text><text class="waS" x="646" y="262">somebody else has the time</text><text class="waS" x="30" y="300">If you put the copy in place of the live table, you lose the whole morning.</text></svg><figcaption>🔍 Click to zoom - restore beside it, compare, then put back only what is missing</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>What you get, and what is missing<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th></th><th>DynamoDB</th><th>RDS database</th></tr><tr><td><strong>What you get</strong></td><td>A new table</td><td>A new database with a new address</td></tr><tr><td><strong>How far back</strong></td><td>Up to 35 days, if you switched it on</td><td>As far as your automatic copies reach</td></tr><tr><td><strong>The newest moment</strong></td><td>About five minutes ago</td><td>Look at <code>LatestRestorableTime</code></td></tr><tr><td><strong>What is missing</strong></td><td>Rights, alarms, tags, automatic deleting of old lines, streams, and this protection itself</td><td>It gets the standard settings, unless you choose your own</td></tr></table><p>So the new table works, but nobody watches it, and it is not protected. Put this list into your repair guide.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Have you ever tried it?<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>&quot;We have backups&quot; means nothing until somebody has used one. <strong>AWS Backup</strong> can test this for you: on a schedule, it restores a copy, you can check it, and then it deletes the test. Measure how long it takes. This number belongs in every plan.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Go deeper<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p><a href="https://phoebefu6.github.io/learn-aws-architect-with-phoebe/">Architect for Failure ↗</a> explains how much data you may lose and how long it may take, and what to do if a whole zone is down. <a href="https://phoebefu6.github.io/learn-fde-playbook-with-phoebe/">FDE Playbook ↗</a>, session 4, is about talking to an upset customer.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers a blocked connection</span><h2>Who is not let in?</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">The text messages do not work, and the program shows only &quot;timeout&quot;. A timeout often means that something on the way throws the question away. The network log knows where.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 290" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="The booking app reaches the database, and the line in the log says ACCEPT. The text message program asks the same database on port 5432, and the line says REJECT, since 08:58. A stranger from the internet is also refused, which is normal.">
+<defs><filter id="wbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="23" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="wbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.wbH{font:800 13px Inter,sans-serif;fill:#1B2038}.wbS{font:400 12px Inter,sans-serif;fill:#1B2038}.wbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#wbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="60" y="40" width="200" height="54" rx="10" fill="#FFFFFF"/><rect x="60" y="118" width="200" height="54" rx="10" fill="#C3CCEA"/><rect x="60" y="196" width="200" height="54" rx="10" fill="#FFFFFF" stroke-dasharray="7 6"/><rect x="620" y="79" width="200" height="60" rx="10" fill="#E6F8F0"/><path d="M264 67 L615 98" marker-end="url(#wbAr)"/><path d="M264 145 L430 130"/><path d="M430 114 L430 146" stroke-width="5"/><path d="M264 223 L352 223" stroke-dasharray="7 6"/><path d="M352 207 L352 239" stroke-width="5"/></g>
+<text class="wbH" x="76" y="64">Booking app</text><text class="wbS" x="76" y="82">10.0.1.20</text><text class="wbH" x="76" y="142">Text messages</text><text class="wbS" x="76" y="160">10.0.2.15</text><text class="wbH" x="76" y="220">Stranger</text><text class="wbS" x="76" y="238">from the internet</text><text class="wbH" x="636" y="105">Database</text><text class="wbS" x="636" y="125">port 5432</text><text class="wbA" x="360" y="58">ACCEPT</text><text class="wbA" x="446" y="142">REJECT, since 08:58</text><text class="wbA" x="368" y="228">REJECT, normal</text><text class="wbS" x="60" y="276">Sort the log by source first. Strangers knock on every door, all day.</text></svg><figcaption>🔍 Click to zoom - three lines in the network log, and only one is your problem</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Read one line of the log<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>VPC flow logs write one line for each connection: from, to, both ports, and at the end <code>ACCEPT</code> or <code>REJECT</code>. The log is not live. By default, it collects for up to ten minutes before it writes. You can set this to one minute, but only before you need it.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Two walls<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th></th><th>Security group</th><th>Network ACL</th></tr><tr><td><strong>Stands around</strong></td><td>One machine or function</td><td>A whole part of the network</td></tr><tr><td><strong>Remembers a question</strong></td><td>Yes. The answer may always come back</td><td>No. You need a rule for the answer too</td></tr><tr><td><strong>Can forbid</strong></td><td>No, it only has permissions</td><td>Yes</td></tr></table><p>If the question is accepted and the answer is refused, look at the network ACL. Without a log, <strong>Reachability Analyzer</strong> can follow the way from one machine to another, and name the thing that blocks it.</p></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>Put back the rule, then ask why.</strong> T. Okafor removed &quot;old&quot; network rules by hand, two minutes before the release. It was meant well. In the report, do not write who. Write how: rules could be deleted by hand, and nothing showed who still needed them.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Live incident: one Monday morning</h2><span class="tag demo">★ 60 min · live incident</span></div>
+<p class="lede">Set aside one hour, and close everything else. Three messages arrive during this hour. Open each one at its minute, not earlier. Say out loud what you do. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="6" data-minutes="60"></div>
+<div class="steps"><div class="step"><p><strong>Minute 0: the alarm.</strong> Start the timer. Open <code>starter/session-06/message-1.md</code>, and then <code>report.md</code>. Write your first line with a time. Say out loud what you do first, before you know the reason.</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-06
+python3 -m unittest -v</div></div><div class="step"><p><strong>Until minute 20: what changed?</strong> Write <code>timeline</code> and <code>suspects</code>. There are two suspects. Going back to R-130 stops the failed bookings at 09:21. Now tell the clinics, in two sentences.</p><div class="prompt-box good"><span class="label">★ The five functions</span>timeline(sources)               one list, sorted by time
+suspects(events, start, within) changes shortly before
+blocked(lines, inside)          refused, and only our machines
+put_back(live, copy, cancelled) what is missing, and what is not
+times(start, noticed, better)   the minutes for your report</div></div><div class="step"><p><strong>Minute 20: message 2.</strong> Open <code>message-2.md</code>. Write <code>blocked</code>. Look at the times in <code>flow.log</code> too. Is it the same problem as before?</p></div><div class="step"><p><strong>Minute 32: message 3.</strong> Open <code>message-3.md</code>. First answer the reception, because a patient is standing there. Then write <code>put_back</code>. Think about people who changed something this morning.</p></div><div class="step"><p><strong>Minute 48: the numbers.</strong> Write <code>times</code>, and run <code>python3 drill.py</code>. There are 58 bookings in the copy, and 59 after the repair. Can you explain this to the director?</p><div class="prompt-box good"><span class="label">★ What you should see</span>What happened
+  08:20  change  L. Moreau: new opening hours on the start page
+  08:58  change  T. Okafor: removed old network rules in the console
+  09:00  change  release line: booking R-131 is live for everybody
+  09:15  alarm   booking-errors: 12% of bookings have failed since 09:06
+  09:16  report  Mill Lane: patients see an error on the booking page
+
+Changes shortly before 09:06
+  09:00  release line: booking R-131 is live for everybody
+  08:58  T. Okafor: removed old network rules in the console
+
+Refused inside our network
+  text messages to database, port 5432: 34 times
+
+Bookings: 58 at 08:59, 41 now, 59 after the repair
+  put back: 18   cancelled by patients: 3   call: B-4118, B-4141
+
+Failed bookings: to notice 9 min, to repair 6 min, patients waited 15 min</div></div><div class="step"><p><strong>Minute 51: the report.</strong> Fill in <code>report.md</code>. Begin with the patients. Give three changes, each with a name and a date. Then read the first two sentences out loud, and stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good beginning for the report.</strong> "On Monday from 09:06 to 09:21, about one of eight online bookings failed. In the same time, a mistake in the new version deleted 20 bookings that nobody had cancelled. 18 are back, and we are calling the other two patients, because their time is taken. Separately, since 08:58, no text messages went out. This had another reason: a network rule was missing."</p></div><div class="callout tip"><p><strong>What did your alarm not tell you?</strong> It found the failed bookings. It did not find the lost ones, and it did not find the missing text messages. People told you. So what would you measure from now on?</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the hour is up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def timeline(sources: dict) -&gt; list[dict]:
+    """One list from several: {"alarm": [...], "change": [...]}. Add "from" (the name of the source). Sort by time."""
+    return sorted(({**row, "from": name} for name, rows in sources.items() for row in rows), key=lambda row: row["time"])
+
+
+def suspects(events: list[dict], start: str, within: int = 30) -&gt; list[dict]:
+    """The changes (from "change") in the last `within` minutes before the trouble started. The newest comes first."""
+    return [e for e in reversed(events) if e["from"] == "change" and 0 &lt;= minute(start) - minute(e["time"]) &lt;= within]
+
+
+def blocked(lines: list[str], inside: str = "10.0.") -&gt; dict:
+    """Refused connections between our own machines: {(source, destination, port): how many lines}.
+
+    The fields of a line are: version, account, interface, source, destination, source port, destination port,
+    protocol, packets, bytes, start, end, action, status. Refused lines have the action REJECT.
+    Leave out sources that are not `inside`. Strangers on the internet knock on every door, all day.
+    """
+    found: dict = {}
+    for line in lines:
+        field = line.split()
+        if field[12] == "REJECT" and field[3].startswith(inside):
+            key = (field[3], field[4], int(field[6]))
+            found[key] = found.get(key, 0) + 1
+    return found
+
+
+def put_back(live: list[dict], copy: list[dict], cancelled: set) -&gt; dict:
+    """Repair the lost bookings: {"bookings": all bookings afterwards, "returned": [ids], "call": [ids]}.
+
+    live wins     if a booking is in both, keep it as it is now. Somebody may have moved it
+    cancelled     do not bring back what a patient cancelled
+    call          somebody else has the same clinic and time now. Do not put it back. Call the patient
+    Take the lost ones in the order of `copy`.
+    """
+    bookings, returned, call = list(live), [], []
+    known = {b["id"] for b in live}
+    taken = {(b["clinic"], b["time"]) for b in live}
+    for b in copy:
+        if b["id"] in known or b["id"] in cancelled:
+            continue
+        if (b["clinic"], b["time"]) in taken:
+            call.append(b["id"])
+        else:
+            returned.append(b["id"])
+            bookings.append(b)
+    return {"bookings": bookings, "returned": returned, "call": call}
+
+
+def times(start: str, noticed: str, better: str) -&gt; dict:
+    """{"to notice": minutes, "to repair": minutes, "patients waited": minutes} from start to noticed, noticed to better, and start to better."""
+    a, b, c = minute(start), minute(noticed), minute(better)
+    return {"to notice": b - a, "to repair": c - b, "patients waited": c - a}</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: the restored table goes live<span class="mini">15 min</span><span class="caret">▶</span></summary><div class="body"><p>Imagine that the damage was much bigger, and you decide to use the restored table instead of the live one. Write the steps in order: which settings are missing, how does the app find the new table, what happens to bookings that arrive in the meantime, and how do you go back?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Keep going</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Do the hour again in a week</strong>, with a friend who plays the reception and calls you twice.</li><li><strong>Do the AWS lab.</strong> You release a bad version on a real account, and measure how many patients see it.</li><li><strong>Restore something.</strong> Take one real backup that you are responsible for, restore it beside the original, and write down how long it takes.</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 6 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · Bookings fail, and a release went out six minutes before. You do not know the reason. What do you do first?</p><button class="qopt" type="button">A · Read the code of the release</button><button class="qopt" type="button">B · Go back to the old version</button><button class="qopt" type="button">C · Ask all four clinics for details</button><button class="qopt" type="button">D · Restore the database</button><p class="qwhy">Stop the harm first. The logs stay, and you can look for the reason when nobody is waiting.</p></div><div class="quiz-q" data-answer="3"><p class="qtext">2 · A mistake deleted some bookings at 09:10. Now it is 09:45. You have a copy from 08:59. What is the best way?</p><button class="qopt" type="button">A · Replace the live table with the copy</button><button class="qopt" type="button">B · Wait for the night backup</button><button class="qopt" type="button">C · Ask all patients to book again</button><button class="qopt" type="button">D · Restore beside the live table, and put back only what is missing</button><p class="qwhy">Replacing the table would delete everything that patients did since 08:59.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · In the network log, a stranger from the internet is refused on port 22, and your own text program is refused on port 5432. What do you repair?</p><button class="qopt" type="button">A · The rule for your own text program</button><button class="qopt" type="button">B · The rule for port 22</button><button class="qopt" type="button">C · Both</button><button class="qopt" type="button">D · Nothing, refused means safe</button><p class="qwhy">Strangers try all doors, and refusing them is right. Your own program needs the database.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon DynamoDB, Amazon RDS and AWS Backup guides</span><span class="note">Going back to a moment, a new table each time, what is missing afterwards, testing a restore; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Amazon VPC User Guide</span><span class="note">Flow logs, ACCEPT and REJECT, how long they collect, two kinds of walls, Reachability Analyzer</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">CloudOps Engineer exam guide</span><span class="note">Domains 2 and 5 in part: getting data back, finding network problems</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">DevOps Engineer exam guide</span><span class="note">Domains 3 and 5 in part: recovery, incidents</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">How a real incident feels</span><span class="note">Not possible to teach on a page. A friend who interrupts you helps a little</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The morning, the people and all messages are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 6 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Harm first</b><span>Then the reason.</span></div><div class="cheat-item"><b>What changed?</b><span>Look at the last 30 minutes.</span></div><div class="cheat-item"><b>It did not help?</b><span>There may be a second cause.</span></div><div class="cheat-item"><b>Restore beside</b><span>Never on top of the live data.</span></div><div class="cheat-item"><b>ACCEPT, REJECT</b><span>Your own machines first.</span></div><div class="cheat-item"><b>Say when</b><span>&quot;Next news at 10:00&quot; stops half of the calls.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">What next</span><p>A real account. In the AWS lab, you release a bad version yourself, once with many bookings and once with very few. You will see which one the alarm finds.</p></div>
+<footer class="pagefoot"><span>Session 6 of 6 · learn-aws-release-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="05-repair-without-logging-in.html">← Prev: Repair it without logging in</a> &nbsp;·&nbsp; <a href="aws-lab.html">Next: AWS lab: release a bad version →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>

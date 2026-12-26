@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<!-- social:start -->
+<meta name="description" content="Session 2 of 6. Build one package, test it, and send exactly that one to live. A release line with CodePipeline and CodeBuild, approvals and separate AWS accounts. Ends with a 25-minute Python drill.">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Learn with Phoebe">
+<meta property="og:title" content="Build it once - learn aws release with phoebe">
+<meta property="og:description" content="Session 2 of 6. Build one package, test it, and send exactly that one to live. A release line with CodePipeline and CodeBuild, approvals and separate AWS accounts. Ends with a 25-minute Python drill.">
+<meta property="og:url" content="https://phoebefu6.github.io/learn-aws-release-with-phoebe/courses/02-build-it-once.html">
+<!-- social:end -->
+<title>Session 2 · Build it once - learn aws release with phoebe</title>
+<link rel="stylesheet" href="../assets/style.css?v=1">
+</head>
+<body>
+<div class="toolbar"><div class="wrap">
+<span class="crumb"><a href="../index.html">learn-aws-release-with-phoebe</a> / Session 2 of 6</span>
+<button class="btn" id="toggle-all" type="button">Expand all</button>
+<button class="btn primary" id="zoom-toggle" type="button">Projector zoom: off</button>
+</div></div>
+<header class="masthead"><div class="wrap">
+<div class="eyebrow">Run It and Release It with Phoebe · Session 2 of 6</div>
+<h1>Build it <span class="accent">once</span></h1>
+<p class="sub">All tests were green, and still the clinics got something that nobody had tested. This session shows how to follow one package from the first test to the patients.</p>
+<div class="chip-row"><span class="chip level">🟠 Advanced level</span><span class="chip audience">Python basics needed for the drill</span><span class="chip audience">No AWS account needed</span><span class="chip time">45 min</span></div>
+<div class="agenda"><span class="a2" style="flex:3">0-15 · Package, line, accounts</span><span class="a3" style="flex:5.0">15-40 · Coding drill</span><span class="a4" style="flex:1.2">40-45 · Quiz</span></div>
+</div></header>
+<main class="wrap">
+<section class="section" id="intro"><div class="section-kicker"><span class="klabel">Part 0</span><h2>Where we start</h2></div>
+<p class="lede">Release R-114 of the booking app had passed every test. In the clinics, appointments after a change of the clock were one hour wrong. The team ran the tests again: all green. It took them two days to see that patients had another package than the one in the test.</p><div class="callout win"><p><strong>★ What you walk out with.</strong> A check that compares what was built, tested, approved and released, and names every release where they do not match.</p></div></section>
+<section class="section" id="part-1"><div class="section-kicker"><span class="klabel">Part 1 · covers one package for test and live</span><h2>Same code, other package</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">People say &quot;we tested version 114&quot;. But what goes to the clinics is a package: your code, plus libraries, plus settings. If you build it twice, you can get two different packages from the same code.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 330" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Above, the package is built twice, once for test and once for live, and a library changed in between. The tested package is f21a, the live one is e0e7. Below, it is built once, and the same package f21a goes to test, approval and live.">
+<defs><filter id="saSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="13" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="saAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.saH{font:800 13px Inter,sans-serif;fill:#1B2038}.saS{font:400 12px Inter,sans-serif;fill:#1B2038}.saA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#saSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="150" y="60" width="130" height="60" rx="10" fill="#FFFFFF"/><rect x="330" y="60" width="130" height="60" rx="10" fill="#E6F8F0"/><rect x="510" y="60" width="130" height="60" rx="10" fill="#FFFFFF"/><rect x="690" y="60" width="150" height="60" rx="10" fill="#C3CCEA"/><path d="M284 90 L325 90" marker-end="url(#saAr)"/><path d="M464 90 L505 90" marker-end="url(#saAr)" stroke-dasharray="7 6"/><path d="M644 90 L685 90" marker-end="url(#saAr)"/><rect x="150" y="206" width="130" height="60" rx="10" fill="#FFFFFF"/><rect x="330" y="206" width="130" height="60" rx="10" fill="#E6F8F0"/><rect x="510" y="206" width="130" height="60" rx="10" fill="#FFFFFF"/><rect x="690" y="206" width="150" height="60" rx="10" fill="#86DDB8"/><path d="M284 236 L325 236" marker-end="url(#saAr)"/><path d="M464 236 L505 236" marker-end="url(#saAr)"/><path d="M644 236 L685 236" marker-end="url(#saAr)"/></g>
+<text class="saA" x="30" y="86">TWO</text><text class="saA" x="30" y="104">BUILDS</text><text class="saA" x="30" y="232">ONE</text><text class="saA" x="30" y="250">BUILD</text><text class="saH" x="166" y="86">Build</text><text class="saS" x="166" y="106">at 10:00</text><text class="saH" x="346" y="86">Test</text><text class="saS" x="346" y="106">package f21a</text><text class="saH" x="526" y="86">Build again</text><text class="saS" x="526" y="106">at 14:00</text><text class="saH" x="706" y="86">Patients</text><text class="saS" x="706" y="106">package e0e7</text><text class="saS" x="400" y="150">At noon, the calendar library got a new version.</text><text class="saH" x="166" y="232">Build</text><text class="saS" x="166" y="252">at 10:00</text><text class="saH" x="346" y="232">Test</text><text class="saS" x="346" y="252">package f21a</text><text class="saH" x="526" y="232">Approve</text><text class="saS" x="526" y="252">package f21a</text><text class="saH" x="706" y="232">Patients</text><text class="saS" x="706" y="252">package f21a</text><text class="saS" x="30" y="310">Test, approval and patients all have the same fingerprint.</text></svg><figcaption>🔍 Click to zoom - the same code, built twice, is not the same package</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Give every package a fingerprint<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>A <strong>fingerprint</strong> is a short code that is calculated from the content, for example with SHA-256. If one letter changes, the fingerprint changes. A name such as &quot;114&quot; or &quot;latest&quot; can be put on any package. A fingerprint cannot.</p><table class="clean"><tr><th>On AWS</th><th>What helps you</th></tr><tr><td><strong>Lambda</strong></td><td>A published version never changes. Lambda also shows the SHA-256 of its package, as <code>CodeSha256</code></td></tr><tr><td><strong>Containers in Amazon ECR</strong></td><td>Switch on <strong>tag immutability</strong>. Then nobody can push another image with a name that is already used</td></tr></table></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Why two builds are different<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>A library has a new version. The build computer was updated. Somebody changed a file in between. Or the build puts the time into the package. You can reduce this by writing down the exact version of each library. But it is easier not to build twice.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Settings are not part of the package<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>Test and live need different addresses and passwords. If you put them into the package, you need two packages. So let the program read them when it starts, from Systems Manager Parameter Store or Secrets Manager. But write down their versions too: a changed setting can break a release as easily as changed code.</p></div></details></section>
+<section class="section" id="part-2"><div class="section-kicker"><span class="klabel">Part 2 · covers a release line</span><h2>From a change to the clinics</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">A release line does the same steps in the same order, every time, also on a Friday at five. On AWS, <strong>CodePipeline</strong> moves the package from step to step, and <strong>CodeBuild</strong> runs the build and the tests.</p>
+<p><strong>Try it.</strong> One week, four small accidents. Which release line has four quiet days?</p>
+<div class="lp-box" id="line-lab"></div>
+<details class="card" open><summary><span class="mode live">Live</span>Three rules that surprise people<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Rule</th><th>What it means for you</th></tr><tr><td><strong>A newer change can overtake</strong></td><td>By default, a waiting release is stopped when a newer one arrives behind it. The older one does not come back</td></tr><tr><td><strong>An approval waits for seven days</strong></td><td>If nobody answers, the step counts as failed. So a forgotten email stops a release</td></tr><tr><td><strong>Going back is not switched on</strong></td><td>A stage can go back to the last good release by itself, but you have to set this</td></tr></table></div></details>
+<details class="card"><summary><span class="mode live">Live</span>What a person should approve<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p>&quot;Approve?&quot; is a bad question, because everybody says yes. Show the fingerprint, what changed, what the tests said, and how to go back. If nobody ever says no, ask yourself what the step is for.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>A file for CodeBuild<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><div class='prompt-box good'><span class='label'>★ buildspec.yml</span>version: 0.2
+phases:
+  install:
+    commands:
+      - pip install --require-hashes -r libraries.txt -t package/
+  build:
+    commands:
+      - cp app/*.py package/
+      - python -m unittest discover tests
+      - sha256sum package/*.py &gt; fingerprints.txt
+artifacts:
+  files:
+    - "package/**/*"
+    - fingerprints.txt</div><p>With <code>--require-hashes</code>, pip refuses a library whose content is not exactly what you wrote down. The part <code>artifacts</code> is what the next step receives. This file is an example, and it has not been run in CodeBuild.</p></div></details>
+<details class="card"><summary><span class="mode self">Self-study</span>Go deeper<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><p><a href="https://phoebefu6.github.io/learn-gitlab-scalr-aws-with-phoebe/">GitLab, Scalr and AWS ↗</a> builds a release line with other tools. <a href="https://phoebefu6.github.io/learn-dataops-with-phoebe/">DataOps ↗</a> shows what to test, and when.</p></div></details></section>
+<section class="section" id="part-3"><div class="section-kicker"><span class="klabel">Part 3 · covers separate accounts</span><h2>A wall between test and live</h2><span class="tag concept">5 min live</span></div>
+<p class="lede">In one shared account, a script for test data can reach the real bookings. In two accounts, it cannot, unless somebody opens a door. The release line needs such a door. Most people do not.</p>
+<figure class="zoomable"><svg viewBox="0 0 880 300" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Three AWS accounts. The release line lives in the tools account, with a store for packages and a key. It enters the test account through one role, and the live account through another role, after a person approves.">
+<defs><filter id="sbSk" x="-3%" y="-3%" width="106%" height="106%"><feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="27" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="2.4" xChannelSelector="R" yChannelSelector="G"/></filter><marker id="sbAr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M1 1 L9 5 L1 9" fill="none" stroke="#1B2038" stroke-width="1.6"/></marker></defs><style>.sbH{font:800 13px Inter,sans-serif;fill:#1B2038}.sbS{font:400 12px Inter,sans-serif;fill:#1B2038}.sbA{font:700 12px Inter,sans-serif;fill:#27315C}</style>
+<g filter="url(#sbSk)" fill="none" stroke="#1B2038" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="70" width="250" height="170" rx="10" fill="#F0F3FC"/><rect x="52" y="110" width="206" height="46" rx="10" fill="#FFFFFF"/><rect x="52" y="174" width="206" height="46" rx="10" fill="#FFFFFF"/><rect x="400" y="40" width="200" height="84" rx="10" fill="#E6F8F0"/><rect x="400" y="180" width="200" height="84" rx="10" fill="#C3CCEA"/><path d="M284 130 C330 120 350 90 395 84" marker-end="url(#sbAr)"/><path d="M284 180 C330 190 350 214 395 220" marker-end="url(#sbAr)"/><rect x="690" y="180" width="160" height="84" rx="10" fill="#FFFFFF"/><path d="M686 222 L605 222" marker-end="url(#sbAr)"/></g>
+<text class="sbA" x="46" y="96">TOOLS ACCOUNT</text><text class="sbS" x="68" y="138">Release line</text><text class="sbS" x="68" y="202">Packages, locked with a key</text><text class="sbH" x="416" y="76">Test account</text><text class="sbS" x="416" y="96">a role for the release line</text><text class="sbH" x="416" y="216">Live account</text><text class="sbS" x="416" y="236">another role, few rights</text><text class="sbH" x="706" y="216">A person</text><text class="sbS" x="706" y="236">says yes first</text><text class="sbS" x="30" y="286">Nobody has to sign in to the live account to release something.</text></svg><figcaption>🔍 Click to zoom - the release line has a door into each account, and people do not need one</figcaption></figure>
+<details class="card" open><summary><span class="mode live">Live</span>Three things that are easily forgotten<span class="mini">2 min</span><span class="caret">▶</span></summary><div class="body"><p>The packages lie in a bucket in the tools account, and the live account has to read them. For this, you need:</p><ol><li>a <strong>role</strong> in the live account that the release line may use,</li><li>a <strong>bucket policy</strong> that lets the live account read the packages,</li><li>your <strong>own KMS key</strong> for the bucket, with permission for the live account. The key that AWS makes for you cannot be shared.</li></ol><p>If you get &quot;access denied&quot;, look at the key first.</p></div></details>
+<details class="card"><summary><span class="mode live">Live</span>Who may do what<span class="mini">1 min</span><span class="caret">▶</span></summary><div class="body"><table class="clean"><tr><th>Who</th><th>Test account</th><th>Live account</th></tr><tr><td><strong>Developer</strong></td><td>Almost everything</td><td>Read logs and numbers</td></tr><tr><td><strong>Release line</strong></td><td>Release</td><td>Release, and nothing else</td></tr><tr><td><strong>Person on duty</strong></td><td>Almost everything</td><td>Repair, for a limited time, and written down</td></tr></table></div></details>
+<div class="callout example"><span class="ex-pill">Real world</span><p><strong>The emergency door.</strong> One day, the release line itself is broken, and patients are waiting. Decide today who may release by hand, how, and who gets a message about it. An unused emergency door is fine. An unknown one is not.</p></div></section>
+<section class="section" id="demo-1"><div class="section-kicker"><span class="klabel">Coding drill</span><h2>Find the package that changed</h2><span class="tag demo">★ 25 min · build it yourself</span></div>
+<p class="lede">24 releases went live in March, and all 24 have a green test somewhere. Four of them should not have gone live. Find them, and find what was different in R-114. Work without AI the first time.</p>
+<div class="lp-box" id="drill-timer" data-session="2" data-minutes="25"></div>
+<div class="steps"><div class="step"><p><strong>Look before you code (3 min).</strong> Open <code>starter/session-02/events.csv</code>, and follow R-104 and R-107 with your finger. Both were built twice. Why is one fine and the other not?</p></div><div class="step"><p><strong>Run the tests and watch them fail (1 min).</strong> All seven should fail, because the functions are empty.</p><div class="prompt-box good"><span class="label">★ In the terminal</span>cd starter/session-02
+python3 -m unittest -v</div></div><div class="step"><p><strong>Fill in <code>drill.py</code>, one function at a time (17 min).</strong> <code>problems</code> is the important one. Always compare with the package that is live.</p><div class="prompt-box good"><span class="label">★ The five functions</span>fingerprint(files)          the same content, the same 8 letters
+difference(a, b)            only in a, only in b, changed
+history(events, release)    the last event of each step, until live
+problems(steps)             why it should not have gone live
+review(events)              every release with a problem</div></div><div class="step"><p><strong>Print the report (1 min).</strong> Run <code>python3 drill.py</code>. What did the library change, and why did no test see it?</p><div class="prompt-box good"><span class="label">★ What you should see</span>24 releases went live
+24 have a green test somewhere
+20 are really in order
+
+R-107  approved another package
+R-114  tested another package, approved another package
+R-120  not tested
+R-122  tests failed
+
+R-114: tested f21a8023, live e0e76d7e
+  libraries.txt: 'calendar-tools 2.4.1' became 'calendar-tools 2.5.0'</div></div><div class="step"><p><strong>Tell the team (3 min).</strong> Out loud, in under a minute: what happened with R-114, and which one change stops it from happening again? Then stop the timer.</p></div></div>
+<div class="callout tip"><p><strong>One good answer.</strong> "Our tests were right, but they looked at another package. For R-114, we built a second time for live, and in between, a calendar library had changed. I want one build for each release, and the release line should stop if the fingerprint of the tested package and the live package are different. In March, that would have stopped R-114. For the other three, we need the same check on the approval and on the tests."</p></div><details class="card"><summary><span class="mode self">Self-study</span>Compare with a worked answer<span class="mini">5 min</span><span class="caret">▶</span></summary><div class="body"><p>Look only after your tests pass, or when the 25 minutes are up. Yours can look different and still be right.</p><div class="prompt-box good"><span class="label">★ solution.py</span>def fingerprint(files: dict) -&gt; str:
+    """The first 8 letters of a SHA-256 over all names and contents.
+
+    The order of the files must not matter. Put the sorted (name, content) pairs into json.dumps, and hash that text.
+    """
+    text = json.dumps(sorted(files.items()))
+    return hashlib.sha256(text.encode()).hexdigest()[:8]
+
+
+def difference(a: dict, b: dict) -&gt; dict:
+    """Compare two packages: {"only_a": [...], "only_b": [...], "changed": [...]}, each a sorted list of file names."""
+    return {"only_a": sorted(a.keys() - b.keys()), "only_b": sorted(b.keys() - a.keys()),
+            "changed": sorted(name for name in a.keys() &amp; b.keys() if a[name] != b[name])}
+
+
+def history(events: list[dict], release: str) -&gt; dict:
+    """The last event of each step for one release, before it went live: {"build": event, "test": event, ...}.
+
+    Stop after the step "live". What happens later cannot make a release safe.
+    """
+    found = {}
+    for event in events:
+        if event["release"] == release:
+            found[event["step"]] = event
+            if event["step"] == "live":
+                break
+    return found
+
+
+def problems(steps: dict) -&gt; list[str]:
+    """Why this release should not have gone live. [] if everything is right. Check in this order:
+
+    "not tested"                    there is no test
+    "tested another package"        the test used another package than live
+    "tests failed"                  the result of the test is not "passed"
+    "not approved"                  there is no approval
+    "approved another package"      the approval was for another package than live
+    """
+    live, found = steps["live"]["package"], []
+    if "test" not in steps:
+        found.append("not tested")
+    else:
+        if steps["test"]["package"] != live:
+            found.append("tested another package")
+        if steps["test"]["result"] != "passed":
+            found.append("tests failed")
+    if "approve" not in steps:
+        found.append("not approved")
+    elif steps["approve"]["package"] != live:
+        found.append("approved another package")
+    return found
+
+
+def review(events: list[dict]) -&gt; dict:
+    """{release: problems} for every release that went live and has at least one problem."""
+    releases = [event["release"] for event in events if event["step"] == "live"]
+    found = {release: problems(history(events, release)) for release in releases}
+    return {release: why for release, why in found.items() if why}</div></div></details><details class="card"><summary><span class="mode self">Self-study</span>Stretch: how did the others get through?<span class="mini">10 min</span><span class="caret">▶</span></summary><div class="body"><p>R-120 was tested only after it was live. In R-122, the last test failed, and an earlier one was green. For each of the four, write one sentence that begins with &quot;The release line should ...&quot;. Then ask: could a person still go around it?</p></div></details></section>
+<section class="section" id="exercise"><div class="section-kicker"><span class="klabel">Homework</span><h2>Before session 3</h2><span class="tag exercise">30 min</span></div>
+<ol><li><strong>Repeat the drill in a week</strong> from a blank <code>drill.py</code>. Aim to beat your time.</li><li><strong>Do it once with an AI assistant.</strong> Ask it which releases were bad, without telling it how many. Does it count the green test of R-120?</li><li><strong>Look at your last release at work.</strong> Can you prove that the tested package is the live one? How long does it take you?</li></ol></section>
+<section class="section" id="quiz"><div class="section-kicker"><span class="klabel">Check yourself</span><h2>Three questions</h2></div>
+<p>Clear all three to stamp session 2 in your passport.</p><div class="quiz-q" data-answer="1"><p class="qtext">1 · All tests passed. The package was then built again for live, from the same code. What do you know about the live package?</p><button class="qopt" type="button">A · It is the same, because the code is the same</button><button class="qopt" type="button">B · Not enough: a library may have changed between the builds</button><button class="qopt" type="button">C · It is safe, because the tests are green</button><button class="qopt" type="button">D · It is newer, so it is better</button><p class="qwhy">The tests say something about the package that they used. Build once, and compare fingerprints.</p></div><div class="quiz-q" data-answer="2"><p class="qtext">2 · A pipeline waits for an approval. The person is on holiday for two weeks. What happens?</p><button class="qopt" type="button">A · It waits until they are back</button><button class="qopt" type="button">B · It continues after one day</button><button class="qopt" type="button">C · The approval fails after seven days</button><button class="qopt" type="button">D · It asks somebody else</button><p class="qwhy">After seven days without an answer, the step counts as failed. Name more than one person who may approve.</p></div><div class="quiz-q" data-answer="0"><p class="qtext">3 · The release line is in one account, and live is in another. The role and the bucket policy are right, but you still get &quot;access denied&quot;. What do you check?</p><button class="qopt" type="button">A · The KMS key: it has to be your own, and shared with the live account</button><button class="qopt" type="button">B · The size of the package</button><button class="qopt" type="button">C · The approval step</button><button class="qopt" type="button">D · The version number of Lambda</button><p class="qwhy">The package is encrypted. The live account has to be allowed to use the key, and the key that AWS makes for you cannot be shared.</p></div><p class="quiz-score"></p></section>
+<section class="section" id="official"><div class="section-kicker"><span class="klabel">Sources covered</span><h2>What this session teaches, and where it came from</h2></div>
+<div class="covered"><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS CodePipeline User Guide</span><span class="note">Overtaking, approvals and their seven days, going back, pipelines across accounts; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS CodeBuild User Guide</span><span class="note">The build file, its steps and artifacts; read 2026-12-25</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">AWS Lambda and Amazon ECR guides</span><span class="note">Versions that never change, CodeSha256, names that cannot be used twice</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">DevOps Engineer - Professional exam guide</span><span class="note">Domain 1 in part: release lines, packages, tests</span></div><div class="covered-row"><span class="status pill light">◐</span><span class="name">CodeArtifact, CodeCommit, EC2 Image Builder</span><span class="note">Named in the exam, not practised here</span></div><div class="covered-row"><span class="status pill solid">✓</span><span class="name">Brackenhall Clinics</span><span class="note">Constructed example. The releases, dates and faults are invented</span></div></div></section>
+<section class="cheat" id="cheatsheet"><h3>Session 2 cheat sheet <span>· pin this</span></h3><div class="grid-2"><div class="cheat-item"><b>Build once</b><span>Two builds can be two packages.</span></div><div class="cheat-item"><b>Fingerprint</b><span>A name can move. A fingerprint cannot.</span></div><div class="cheat-item"><b>Compare with live</b><span>Tested = approved = live.</span></div><div class="cheat-item"><b>Newer overtakes</b><span>An old release may silently stop.</span></div><div class="cheat-item"><b>Seven days</b><span>Then an approval has failed.</span></div><div class="cheat-item"><b>Two accounts</b><span>Role, bucket policy, own key.</span></div></div></section>
+<div class="callout next"><span class="nx-pill">Next session</span><p>How many patients see the bad version? Even a tested package can be wrong. Next, you send it to a few patients first, and find out that a few are sometimes far too few.</p></div>
+<footer class="pagefoot"><span>Session 2 of 6 · learn-aws-release-with-phoebe · by Phoebe Fu &nbsp;·&nbsp; 📚 <a href="https://phoebefu6.github.io/learn-with-phoebe/">Learn with Phoebe ↗</a></span><span><a href="01-wake-me-for-the-right-thing.html">← Prev: Wake me for the right thing</a> &nbsp;·&nbsp; <a href="03-who-sees-the-bad-version.html">Next: How many patients see the bad version? →</a></span></footer>
+</main>
+<script src="../assets/timer.js?v=1"></script>
+<script src="../assets/labs.js?v=1"></script>
+<script src="../assets/app.js?v=1"></script>
+</body>
+</html>
